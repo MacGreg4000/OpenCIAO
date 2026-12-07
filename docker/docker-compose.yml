@@ -44,6 +44,10 @@ services:
       NISS_ENCRYPTION_KEY: ${NISS_ENCRYPTION_KEY:-}
       NISS_HASH_KEY: ${NISS_HASH_KEY:-}
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
+      ONSS_KEYS_DIR: /run/secrets/onss
+    volumes:
+      # Private keys of the Chaman certificates (never in git, never in the DB).
+      - ./secrets/onss:/run/secrets/onss:ro
     ports:
       - "127.0.0.1:${SERVER_PORT:-4000}:4000"
 

@@ -68,7 +68,7 @@ export async function createChantier(organisationId: string, data: Record<string
       statut: 'EN_COURS',
       ciaoActif: true,
       envoiOnss: true,
-      referenceCatena: 'ABCDEFGHIJ123',
+      referenceCatena: 'ABCDEFGHJK123',
       geoLatitude: SITE.lat,
       geoLongitude: SITE.lng,
       geoRayonMetres: 150,

@@ -87,7 +87,7 @@ describe('horodatageRetenu', () => {
 
 describe('statutInitial', () => {
   const now = new Date('2027-04-01T08:00:00Z');
-  const ok = { ciaoActif: true, envoiOnss: true, referenceCatena: 'ABCDEFGHIJ123', ciaoDebut: null, ciaoFin: null };
+  const ok = { ciaoActif: true, envoiOnss: true, referenceCatena: 'ABCDEFGHJK123', ciaoDebut: null, ciaoFin: null };
   it('A_ENVOYER in the normal case', () => expect(statutInitial(ok, now, now).statut).toBe('A_ENVOYER'));
   it('NON_TRANSMIS when sending is off or the site is not CIAO', () => {
     expect(statutInitial({ ...ok, envoiOnss: false }, now, now).statut).toBe('NON_TRANSMIS');

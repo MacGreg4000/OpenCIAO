@@ -5,6 +5,7 @@ import { journaliser } from '../lib/journal.js';
 import { prisma } from '../lib/prisma.js';
 import { requireAdminSession, requirePartialSession } from '../middleware/adminAuth.js';
 import { requireSameOrigin } from '../middleware/origin.js';
+import { adminOnssRouter } from './adminOnss.js';
 import { loginLimiter, totpLimiter } from '../middleware/rateLimit.js';
 import { checkPassword, checkTotp, etapeApresMotDePasse, startTotpEnrolment } from '../services/adminAuth.js';
 import {
@@ -21,6 +22,7 @@ adminRouter.use(requireSameOrigin);
 
 const auth = Router();
 adminRouter.use('/auth', auth);
+adminRouter.use('/onss', adminOnssRouter);
 
 auth.post('/login', loginLimiter, async (req, res) => {
   const { email, motDePasse } = loginRequestSchema.parse(req.body);

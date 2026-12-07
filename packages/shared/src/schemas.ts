@@ -51,3 +51,14 @@ export type LoginRequest = z.infer<typeof loginRequestSchema>;
 export const totpVerifyRequestSchema = z.object({
   code: z.string().trim().regex(/^\d{6}$/, 'Code à 6 chiffres'),
 });
+
+// ---------- Admin: ONSS environment ----------
+
+export const onssEnvironnementRequestSchema = z.discriminatedUnion('environnement', [
+  z.object({ environnement: z.literal('SIMULATION') }),
+  z.object({
+    environnement: z.literal('PRODUCTION'),
+    /** Must be typed by the admin: "PRODUCTION". */
+    confirmation: z.literal('PRODUCTION'),
+  }),
+]);

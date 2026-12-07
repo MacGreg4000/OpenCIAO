@@ -66,7 +66,7 @@ export function statutInitial(
   now: Date,
 ): { statut: StatutPointage; motif: string | null } {
   if (!chantier.ciaoActif || !chantier.envoiOnss) return { statut: 'NON_TRANSMIS', motif: null };
-  if (!chantier.referenceCatena || chantier.referenceCatena.length !== REGLES.longueurReferenceCatena) {
+  if (!chantier.referenceCatena || !REGLES.regexReferenceCatena.test(chantier.referenceCatena)) {
     return { statut: 'ERREUR_DEFINITIVE', motif: 'REFERENCE_CATENA_MANQUANTE' };
   }
   if ((chantier.ciaoDebut && horodatage < chantier.ciaoDebut) || (chantier.ciaoFin && horodatage > chantier.ciaoFin)) {

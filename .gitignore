@@ -8,3 +8,4 @@ coverage/
 docker/data/
 docker/secrets/
 .DS_Store
+apps/server/secrets/

@@ -14,6 +14,7 @@ export default defineConfig({
       DATABASE_URL: TEST_DB,
       ADMIN_ORIGIN: 'http://localhost:5173',
       RATE_LIMIT_ENABLED: 'false',
+      WORKERS_ENABLED: 'false',
       NISS_ENCRYPTION_KEY: '0'.repeat(63) + '1',
       NISS_HASH_KEY: '0'.repeat(63) + '2',
       TOTP_ENCRYPTION_KEY: '0'.repeat(63) + '3',

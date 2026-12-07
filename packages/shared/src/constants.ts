@@ -53,6 +53,12 @@ export const REGLES = {
   dureeCodeActivationMs: 72 * 60 * 60 * 1000,
   longueurCodeActivation: 8,
   longueurReferenceCatena: 13,
+  /** ONSS pattern: 13 chars, digits or letters except I and O. */
+  regexReferenceCatena: /^[A-HJ-NP-Z0-9]{13}$/,
+  /** BCE number as expected by ONSS: 10 digits starting with 0 or 1. */
+  regexNumeroBce: /^[01]\d{9}$/,
+  /** Max registrations per registerInBulk call. */
+  maxEnvoiOnss: 200,
   rayonParDefautMetres: 150,
 } as const;
 

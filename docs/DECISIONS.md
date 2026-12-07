@@ -38,6 +38,16 @@ Relations explicites, index `organisationId`, `createdAt`/`updatedAt` sur les en
 - Pas de react-router dans le squelette admin (faille en v6). Le routage sera choisi au lot 4.
 - TOTP implémenté en interne (RFC 6238, ~80 lignes testées sur le vecteur RFC), sans otplib 12 qui est obsolète.
 
+## D9 — Client ONSS (lot 2)
+- Sources : OpenAPI 1.4.1 et manuel v1.4 (18/08/2026), copiés dans `docs/onss/`. Mise en place : `docs/ONSS_SETUP.md`.
+- OAuth en *client credentials* avec un JWT signé RS256 par la clé du certificat Chaman (iss = sub = Client ID, aud = URL du jeton). Le serveur de jetons de Production sert aussi pour la Simulation. Jeton en cache, renouvelé quand il lui reste moins d'1 min.
+- La clé privée est un fichier monté (`ONSS_KEYS_DIR`). La base ne stocke que son nom (`Organisation.certificatRef`) et le Client ID.
+- Workers dans le processus serveur (une seule instance), toutes les 5 s.
+- Spec §11 « correction auto si format » : non implémentée. Nos données sont validées avant l'envoi (Catena, BCE, NISS). Un refus de l'ONSS passe en `ERREUR_DEFINITIVE` avec une alerte.
+- Un pointage est suivi dans l'environnement où il a été envoyé (`Pointage.onssEnv`).
+- Codes de remarque mis en majuscules (l'ONSS renvoie `ciao_26`). Les codes absents de la spec utilisent le libellé officiel de `/refData/remarks`.
+- La référence Catena est validée avec le motif ONSS `^[A-HJ-NP-Z0-9]{13}$` (sans I ni O).
+
 ## Glossaire FR → EN (pour lire le code)
 | Prisma (FR) | Code (EN) |
 |---|---|

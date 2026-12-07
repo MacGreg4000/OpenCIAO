@@ -15,6 +15,20 @@ const envSchema = z.object({
   NISS_ENCRYPTION_KEY: hexKey,
   NISS_HASH_KEY: hexKey,
   TOTP_ENCRYPTION_KEY: hexKey,
+  // ---- ONSS CIAO (docs/onss) ----
+  /** OAuth token endpoint: the Production one serves both Simulation and Production. */
+  ONSS_TOKEN_URL: z.string().url().default('https://services.socialsecurity.be/REST/oauth/v5/token'),
+  ONSS_SIM_URL: z.string().url().default('https://services-sim.socialsecurity.be/REST/presenceRegistration/v1'),
+  ONSS_PROD_URL: z.string().url().default('https://services.socialsecurity.be/REST/presenceRegistration/v1'),
+  /** Optional OAuth scope (default: all scopes granted to the Chaman account). */
+  ONSS_SCOPE: z.string().optional(),
+  /** Directory holding the PEM private keys of the Chaman certificates (mounted secret, never in git). */
+  ONSS_KEYS_DIR: z.string().default('./secrets/onss'),
+  /** Background workers (ONSS sending / validity follow-up). Off in tests. */
+  WORKERS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
   /** Set to 'false' in tests to disable rate limiting. */
   /** Express "trust proxy": number of reverse proxies in front (DSM nginx = 1). */
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),

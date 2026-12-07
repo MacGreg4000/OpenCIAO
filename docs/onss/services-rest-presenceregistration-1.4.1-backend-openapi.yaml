@@ -1,0 +1,781 @@
+openapi: 3.0.3
+info:
+  title: CIaO - OpenAPI 3.0
+  description: Service that allows a client application to manage presence registrations.
+  version: '1.4'
+  contact:
+    name: Smals
+servers:
+- url: http://localhost:8888/REST/presenceRegistration/v1
+security:
+- Oauth:
+  - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+  - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+x-oauth2-required-scopes: any
+tags:
+- name: PresenceRegistrations
+  description: Create and retrieve presence registrations
+- name: RefData
+  description: Retrieve referential data
+paths:
+  /presenceRegistrations/registerInBulk:
+    post:
+      tags:
+      - PresenceRegistrations
+      summary: Create new presence registration(s) which can be of type IN or OUT.
+      description: Allows the user to create a list of presence registrations into
+        CIaO (maximum 200 per request).
+      operationId: createRegistrations
+      requestBody:
+        $ref: '#/components/requestBodies/PresenceRegistrationsCreation'
+      responses:
+        201:
+          $ref: '#/components/responses/PresenceRegistrationCreationResults'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+  /presenceRegistrations/{presenceRegistrationId}:
+    get:
+      tags:
+      - PresenceRegistrations
+      summary: Return a registration by its id
+      description: Get a presence registration by its id.
+      operationId: getRegistrationById
+      parameters:
+      - $ref: '#/components/parameters/PresenceRegistrationId'
+      responses:
+        200:
+          $ref: '#/components/responses/PresenceRegistrationResponse'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+  /presenceRegistrations/search:
+    post:
+      tags:
+      - PresenceRegistrations
+      summary: Search registrations
+      description: Search presence registrations based on criteria passed in the request
+        body.
+      operationId: searchRegistrations
+      requestBody:
+        $ref: '#/components/requestBodies/SearchPresenceRegistrations'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 50
+          minimum: 1
+          maximum: 50
+      responses:
+        200:
+          $ref: '#/components/responses/PresenceRegistrationSearchResults'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+  /refData/remarks:
+    get:
+      tags:
+      - RefData
+      summary: Retrieve all remark codes & labels
+      description: Retrieve all remark codes & their i18n labels (FR/NL/DE/EN)
+      operationId: getAllRemarkDetails
+      responses:
+        200:
+          $ref: '#/components/responses/RefDataResponse'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+  /refData/remarks/{refDataCode}:
+    get:
+      tags:
+      - RefData
+      summary: Return a remark by its code.
+      description: Retrieve a remark detail (code & i18n labels) by its code.
+      operationId: getRemarkDetails
+      parameters:
+      - $ref: '#/components/parameters/RefDataCodeParam'
+      responses:
+        200:
+          $ref: '#/components/responses/RefDataDetailsResponse'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+  /refData/activities:
+    get:
+      tags:
+      - RefData
+      summary: Retrieve all activity codes & labels
+      description: Retrieve all activity codes & their i18n labels (FR/NL/DE/EN)
+      operationId: getAllActivityDetails
+      responses:
+        200:
+          $ref: '#/components/responses/RefDataResponse'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+  /refData/activities/{refDataCode}:
+    get:
+      tags:
+      - RefData
+      summary: Return an activity by its code.
+      description: Retrieve an activity detail (code & i18n labels) by its code.
+      operationId: getActivityDetails
+      parameters:
+      - $ref: '#/components/parameters/RefDataCodeParam'
+      responses:
+        200:
+          $ref: '#/components/responses/RefDataDetailsResponse'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+  /refData/channels:
+    get:
+      tags:
+      - RefData
+      summary: Retrieve all channel codes & labels
+      description: Retrieve all channel codes & their i18n labels (FR/NL/DE/EN)
+      operationId: getAllChannelDetails
+      responses:
+        200:
+          $ref: '#/components/responses/RefDataResponse'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+  /refData/channels/{refDataCode}:
+    get:
+      tags:
+      - RefData
+      summary: Return a channel by its code.
+      description: Retrieve a channel detail (code & i18n labels) by its code.
+      operationId: getChannelDetails
+      parameters:
+      - $ref: '#/components/parameters/RefDataCodeParam'
+      responses:
+        200:
+          $ref: '#/components/responses/RefDataDetailsResponse'
+        default:
+          $ref: '#/components/responses/ProblemResponse'
+      security:
+      - Oauth:
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:professional
+        - scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise
+      x-oauth2-required-scopes: any
+components:
+  parameters:
+    PresenceRegistrationId:
+      in: path
+      name: presenceRegistrationId
+      required: true
+      schema:
+        type: integer
+        format: int64
+    RefDataCodeParam:
+      in: path
+      name: refDataCode
+      required: true
+      schema:
+        type: string
+  schemas:
+    PresenceRegistration:
+      description: Representation of a presence registration
+      type: object
+      required:
+      - registrationDate
+      - ssin
+      - type
+      - employer
+      - placeOfWork
+      properties:
+        id:
+          type: integer
+          description: Technical id (must be empty on creation)
+          format: int64
+          example: 123456
+          readOnly: true
+        registrationDate:
+          type: string
+          description: Date of registration (check in/out date-time). The date cannot
+            be in the future.
+          format: date-time
+        ssin:
+          $ref: '#/components/schemas/Ssin'
+        worker:
+          readOnly: true
+          allOf:
+          - $ref: '#/components/schemas/Worker'
+        type:
+          $ref: '#/components/schemas/Type'
+        employer:
+          $ref: '#/components/schemas/Employer'
+        placeOfWork:
+          $ref: '#/components/schemas/PlaceOfWork'
+        contractualRelationshipReference:
+          $ref: '#/components/schemas/ContractualRelationshipReference'
+        activity:
+          $ref: '#/components/schemas/RefDataCode'
+        channel:
+          readOnly: true
+          allOf:
+          - $ref: '#/components/schemas/RefDataCode'
+        customReference:
+          $ref: '#/components/schemas/CustomReference'
+        status:
+          $ref: '#/components/schemas/Status'
+        validity:
+          readOnly: true
+          allOf:
+          - $ref: '#/components/schemas/ValidityCode'
+        remarks:
+          type: array
+          description: List of generated remarks based on the other properties (must
+            be empty on creation)
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/RefData'
+    ContractualRelationshipReference:
+      type: string
+      description: DDT Reference of a contract between a declarant and its contractor(s)
+        ; must contain 13 characters (digits or letters (no 'i' and 'o')). It is not
+        required on creation, but it is highly recommended to mention it.
+      pattern: ^[A-HJ-NP-Z0-9]{13}$
+      example: 1Y1012345678P
+    CustomReference:
+      type: string
+      description: Specific business reference provided while creating presence registration
+      example: 123abc456
+      maxLength: 255
+    PlaceOfWork:
+      type: object
+      description: You have to set 'coordinates' or 'address' properties (not both)
+      properties:
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        address:
+          $ref: '#/components/schemas/Address'
+      oneOf:
+      - required:
+        - coordinates
+      - required:
+        - address
+    PlaceOfWorkSearch:
+      type: object
+      description: You have to set 'coordinates' or 'address' property (not both)
+      properties:
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        address:
+          allOf:
+          - $ref: '#/components/schemas/Address'
+          - required:
+            - postCode
+            - municipalityName
+            - streetName
+      oneOf:
+      - required:
+        - coordinates
+      - required:
+        - address
+    Type:
+      type: string
+      description: Type of registration
+      enum:
+      - in
+      - out
+    Status:
+      type: object
+      description: Presence registration status (must be empty on creation)
+      readOnly: true
+      properties:
+        code:
+          $ref: '#/components/schemas/StatusCode'
+        date:
+          type: string
+          description: Date of last status check
+          format: date-time
+    StatusCode:
+      description: Enumeration of available status
+      type: string
+      enum:
+      - registered
+      - edited
+      - cancelled
+    ValidityCode:
+      description: Enumeration of available validity
+      type: string
+      enum:
+      - pending
+      - failed
+      - validated
+    Period:
+      description: Representation of a period with a start and an end
+      type: object
+      required:
+      - startDate
+      - endDate
+      properties:
+        startDate:
+          type: string
+          description: Start date of a period
+          format: date
+        endDate:
+          type: string
+          description: End date of a period
+          format: date
+    Worker:
+      description: Representation of a worker
+      type: object
+      properties:
+        givenName:
+          type: string
+          description: The worker first name
+        familyName:
+          type: string
+          description: The worker last name
+    Employer:
+      description: Representation of an employer (must be either 'enterpriseNumber'
+        or 'foreignVatNumber')
+      type: object
+      properties:
+        enterpriseNumber:
+          $ref: '#/components/schemas/EnterpriseNumber'
+        foreignVatNumber:
+          $ref: '#/components/schemas/ForeignVatNumber'
+        name:
+          type: string
+          readOnly: true
+          description: The name of the employer (if available ; foreign enterprises
+            may be unknown)
+      oneOf:
+      - required:
+        - enterpriseNumber
+      - required:
+        - foreignVatNumber
+    ForeignVatNumber:
+      type: string
+      description: VAT number for foreign employer
+      example: GB999 9999 99 999
+      maxLength: 255
+    Coordinates:
+      description: Representation of coordinates in format WSG 84
+      type: object
+      properties:
+        longitude:
+          $ref: '#/components/schemas/Longitude'
+        latitude:
+          $ref: '#/components/schemas/Latitude'
+      required:
+      - longitude
+      - latitude
+    Longitude:
+      type: number
+      description: Longitude of coordinates (X) from WGS 84
+      example: 5.485606
+      maximum: 180
+      minimum: -180
+    Latitude:
+      type: number
+      description: Longitude of coordinates (Y) from WGS 84
+      example: 50.673302
+      maximum: 90
+      minimum: -90
+    Address:
+      description: Representation of an address
+      type: object
+      properties:
+        postCode:
+          $ref: '#/components/schemas/BelgianPostCode'
+        municipalityName:
+          type: string
+          description: Municipality name
+          example: Bruxelles
+        streetName:
+          type: string
+          description: Street name
+          example: Rue de la Loi
+        houseNumber:
+          type: string
+          description: House number
+          example: '10'
+        boxNumber:
+          type: string
+          description: Box number
+          example: A0023
+    PresenceRegistrationCreationResults:
+      description: Results of the presence registration creation
+      type: object
+      properties:
+        items:
+          description: List of representations of created and not created registration
+            presences
+          type: array
+          items:
+            $ref: '#/components/schemas/PresenceRegistrationCreationResult'
+    PresenceRegistrationCreationResult:
+      description: Representation of created and not created registration presences
+      type: object
+      properties:
+        createdPresenceRegistration:
+          $ref: '#/components/schemas/PresenceRegistration'
+        notCreatedPresenceRegistration:
+          $ref: '#/components/schemas/PresenceRegistrationCreationError'
+    PresenceRegistrationCreationError:
+      description: Description of a presence registration creation error
+      type: object
+      properties:
+        presenceRegistrationSubmitted:
+          $ref: '#/components/schemas/PresenceRegistration'
+        errorList:
+          description: List of errors
+          type: array
+          items:
+            $ref: '#/components/schemas/Error'
+    Error:
+      type: object
+      properties:
+        errorCode:
+          type: string
+          example: error.presence-registration.creation.contractual-relationship-reference
+        errorDescription:
+          type: string
+          example: contractual relationship reference is not valid
+    PresenceRegistrationsCreation:
+      description: List of presence registrations to save
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresenceRegistration'
+    InvalidRegistration:
+      type: object
+    PresenceRegistrationSearch:
+      description: Presence registration search criteria
+      type: object
+      required:
+      - criteria
+      properties:
+        criteria:
+          $ref: '#/components/schemas/PresenceRegistrationSearchCriteria'
+        sort:
+          $ref: '#/components/schemas/Sort'
+    PresenceRegistrationSearchCriteria:
+      description: Criteria to search presence registrations
+      required:
+      - registrationDate
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Technical id
+          format: int64
+          example: 123456
+        registrationDate:
+          $ref: '#/components/schemas/Period'
+        ssin:
+          $ref: '#/components/schemas/Ssin'
+        employer:
+          $ref: '#/components/schemas/Employer'
+        contractualRelationshipReference:
+          $ref: '#/components/schemas/ContractualRelationshipReference'
+        statusCode:
+          $ref: '#/components/schemas/StatusCode'
+        validityCode:
+          $ref: '#/components/schemas/ValidityCode'
+        remark:
+          $ref: '#/components/schemas/RefDataCode'
+        type:
+          $ref: '#/components/schemas/Type'
+        activity:
+          $ref: '#/components/schemas/RefDataCode'
+        placeOfWork:
+          $ref: '#/components/schemas/PlaceOfWorkSearch'
+        customReference:
+          $ref: '#/components/schemas/CustomReference'
+    PresenceRegistrationPage:
+      description: List of presence registrations paginated
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresenceRegistration'
+        first:
+          description: Absolute URI to the first page
+          type: string
+          format: uri
+          readOnly: true
+        last:
+          description: Absolute URI to the last page
+          type: string
+          format: uri
+          readOnly: true
+        prev:
+          description: Absolute URI to the previous page
+          type: string
+          format: uri
+          readOnly: true
+        next:
+          description: Absolute URI to the next page
+          type: string
+          format: uri
+          readOnly: true
+        page:
+          type: integer
+          description: Current page number
+          format: int32
+        pageSize:
+          type: integer
+          description: (Maximum) Number of elements in a single page
+          format: int32
+        sort:
+          $ref: '#/components/schemas/Sort'
+        total:
+          type: integer
+          description: Total number of results
+          format: int64
+        totalPages:
+          type: integer
+          description: Total number of pages
+          format: int32
+    LocalizedString:
+      description: A description specified in multiple languages
+      type: object
+      properties:
+        nl:
+          type: string
+        fr:
+          type: string
+        de:
+          type: string
+        en:
+          type: string
+    Sort:
+      type: object
+      required:
+      - property
+      properties:
+        direction:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+        ignoreCase:
+          type: boolean
+        property:
+          type: string
+    RefDataList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefData'
+    RefData:
+      description: Ref data ; code & its i18n labels (FR/NL/DE/EN)
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/RefDataCode'
+        labels:
+          $ref: '#/components/schemas/LocalizedString'
+    RefDataCode:
+      type: string
+      description: Code of the RefData, all accepted values can be fetched by /refData/{remarks
+        | activities | channels} request
+      pattern: ^[A-Za-z0-9]{1,50}$
+    EnterpriseNumber:
+      description: |
+        Identifier issued by CBE for a registered organization (must be valid) \
+        https://economie.fgov.be/fr/themes/entreprises/banque-carrefour-des/actualites/structure-du-numero
+      type: string
+      example: '0406798006'
+      pattern: ^[0|1]\d{9}$
+    Ssin:
+      description: |
+        Social Security Identification Number issued by the National Register or CBSS (must be valid) \
+        https://www.ksz-bcss.fgov.be/fr/project/registre-national-registres-bcss
+      type: string
+      pattern: ^\d{11}$
+    BelgianPostCode:
+      description: Post code (a.k.a postal code, zip code etc.) of a location in Belgium.
+      type: string
+      pattern: ^\d{4}$
+      example: '1000'
+    Problem:
+      description: A Problem Details object (RFC 7807)
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+          description: An absolute URI that identifies the problem type
+          default: about:blank
+        href:
+          type: string
+          format: uri
+          description: An absolute URI that, when dereferenced, provides human-readable
+            documentation for the problem type (e.g. using HTML).
+        title:
+          type: string
+          description: A short summary of the problem type. Written in English and
+            readable for engineers (usually not suited for non technical stakeholders
+            and not localized).
+          example: Service Unavailable
+        status:
+          type: integer
+          format: int32
+          description: The HTTP status code generated by the origin server for this
+            occurrence of the problem.
+          minimum: 400
+          maximum: 600
+          exclusiveMaximum: true
+          example: 503
+        detail:
+          type: string
+          description: A human-readable explanation specific to this occurrence of
+            the problem
+        instance:
+          type: string
+          format: uri
+          description: An absolute URI that identifies the specific occurrence of
+            the problem. It may or may not yield further information if dereferenced.
+        issues:
+          type: array
+          description: An array of all issues encountered with the request
+          items:
+            type: object
+            description: An issue object that gives more information about the issue
+            properties:
+              in:
+                type: string
+                description: Where is the issue located in the request
+                example: body
+              detail:
+                type: string
+                description: Description of the issue
+                example: '[Path ''/items/0/contractualRelationshipReference''] ECMA
+                  262 regex "^[A-HJ-NP-Z0-9]{13}$" does not match input string "1Y1-A123456-7L-Z"'
+              name:
+                type: string
+                description: The path of the value that causes an issue
+                example: /items/0/contractualRelationshipReference
+              value:
+                type: string
+                description: The value sent that is not valid
+                example: 1Y1-A123456-7L-Z
+      example:
+        type: urn:problem-type:belgif:payloadTooLarge
+        href: https://www.belgif.be/specification/rest/api-guide/problems/payloadTooLarge.html
+        title: Payload Too Large
+        status: 413
+        detail: Request message must not be larger than 10 MB
+        instance: urn:uuid:123e4567-e89b-12d3-a456-426614174000
+        limit: 10485760
+        issues:
+        - in: body
+          detail: '[Path ''/items/0/contractualRelationshipReference''] ECMA 262 regex
+            "^[A-HJ-NP-Z0-9]{13}$" does not match input string "1Y1-A123456-7L-Z"'
+          name: /items/0/contractualRelationshipReference
+          value: 1Y1-A123456-7L-Z
+  requestBodies:
+    PresenceRegistrationsCreation:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PresenceRegistrationsCreation'
+    SearchPresenceRegistrations:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PresenceRegistrationSearch'
+  responses:
+    PresenceRegistrationCreationResults:
+      description: Results of the presence registration creation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PresenceRegistrationCreationResults'
+    PresenceRegistrationResponse:
+      description: Details of a presence registration
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PresenceRegistration'
+    PresenceRegistrationSearchResults:
+      description: A page of the presence registration search results
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PresenceRegistrationPage'
+    RefDataResponse:
+      description: List of available data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RefDataList'
+    RefDataDetailsResponse:
+      description: Remark details
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RefData'
+    ProblemResponse:
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+      description: a problem
+  securitySchemes:
+    Oauth:
+      type: oauth2
+      description: This API uses OAuth 2 with the clientCredentials grant flow.
+      flows:
+        clientCredentials:
+          tokenUrl: https://privateservices-int.socialsecurity.be/REST/oauth/v5/token
+          scopes:
+            scope:rsz-onss:gestion:check-in-and-out-work-rest:professional: this scope
+              allows administration to use WS
+            scope:rsz-onss:gestion:check-in-and-out-work-rest:enterprise: this scope
+              allows enterprise to use WS
