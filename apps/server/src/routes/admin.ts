@@ -7,6 +7,10 @@ import { requireAdminSession, requirePartialSession } from '../middleware/adminA
 import { requireSameOrigin } from '../middleware/origin.js';
 import { adminOnssRouter } from './adminOnss.js';
 import { adminSynchroRouter } from './adminSynchro.js';
+import { chantiersRouter } from './admin/chantiers.js';
+import { employeursRouter } from './admin/employeurs.js';
+import { intervenantsRouter } from './admin/intervenants.js';
+import { presencesRouter } from './admin/presences.js';
 import { loginLimiter, totpLimiter } from '../middleware/rateLimit.js';
 import { checkPassword, checkTotp, etapeApresMotDePasse, startTotpEnrolment } from '../services/adminAuth.js';
 import {
@@ -25,6 +29,10 @@ const auth = Router();
 adminRouter.use('/auth', auth);
 adminRouter.use('/onss', adminOnssRouter);
 adminRouter.use('/synchro', adminSynchroRouter);
+adminRouter.use('/employeurs', requireAdminSession, employeursRouter);
+adminRouter.use('/intervenants', requireAdminSession, intervenantsRouter);
+adminRouter.use('/chantiers', requireAdminSession, chantiersRouter);
+adminRouter.use('/presences', requireAdminSession, presencesRouter);
 
 auth.post('/login', loginLimiter, async (req, res) => {
   const { email, motDePasse } = loginRequestSchema.parse(req.body);

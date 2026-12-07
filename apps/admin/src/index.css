@@ -44,3 +44,8 @@
   }
   .ob-error { @apply rounded-row bg-probleme/10 px-3 py-2 text-[13px] font-semibold text-[#be123c] dark:text-rose-300; }
 }
+
+@media print {
+  body { background: #fff !important; }
+  body.modale-ouverte #root { display: none; }
+}

@@ -1,6 +1,6 @@
 # Décisions et écarts par rapport à la spécification
 
-Date : 7 décembre 2026 (lots 1 à 3).
+Date : 7 décembre 2026 (lots 1 à 4).
 
 ## D1 — Stack : Express + Vite (et non Next.js)
 La spec dit « même stack qu'OpenBTP » mais OpenBTP est une app Next.js 15 unique. Pour Pointage on garde ce que la spec décrit : API **Express 5** séparée (API mobile, workers ONSS, webhooks) et back-office **React + Vite**.
@@ -35,7 +35,9 @@ Relations explicites, index `organisationId`, `createdAt`/`updatedAt` sur les en
 ## D8 — Dépendances
 - **zod 4** au lieu de zod 3 (OpenBTP) : faille d'épuisement mémoire corrigée en 4.6.6. Vitest 5 pour la même raison.
 - Prisma reste en 6.x. `npm audit` signale `effect` et `deepmerge-ts` dans `@prisma/config` : cela ne concerne que le CLI, sur des fichiers de config de confiance. Revoir au passage à Prisma 7.
-- Pas de react-router dans le squelette admin (faille en v6). Le routage sera choisi au lot 4.
+- Pas de react-router dans le squelette admin (faille en v6). Au lot 4 : **react-router 7** (sans faille connue).
+- **exceljs** pour l'import Excel (et les exports du lot 7). `npm audit` signale `glob` et `uuid` (moderate) dans ses dépendances : chemins de fichiers et tampons qu'on ne lui passe jamais. À revoir à la prochaine version d'exceljs.
+- Carte : **Leaflet + react-leaflet 4** avec les tuiles OpenStreetMap. Bouton « Centrer sur l'adresse » via Nominatim (OpenStreetMap), appelé seulement au clic. CSP du nginx admin ouverte à ces deux domaines.
 - TOTP implémenté en interne (RFC 6238, ~80 lignes testées sur le vecteur RFC), sans otplib 12 qui est obsolète.
 
 ## D9 — Client ONSS (lot 2)
@@ -59,6 +61,16 @@ Détails et mise en place : `docs/SYNC_OPENBTP.md`.
 - Clé du chantier côté OpenBTP : `Chantier.id` (cuid). Le planning (`Task.chantierId`) pointe vers `Chantier.chantierId` : OpenBTP traduit avant d'envoyer.
 - Un webhook dont les données sont invalides (référence inconnue…) répond 200 avec `statut: ERREUR` : OpenBTP ne le renvoie pas en boucle. L'événement reste visible et relançable dans l'écran Synchronisation, et la resynchro de nuit corrige l'ordre d'arrivée.
 - Resynchro complète chaque nuit à 03:00 (heure de Bruxelles), rattrapage incrémental toutes les 5 min, file sortante toutes les 5 s. Une seule instance serveur.
+
+## D11 — Back-office (lot 4)
+- Droits : ADMIN et SUPER_ADMIN modifient ; PRESENCES et LECTURE consultent.
+- Champs d'OpenBTP en lecture seule (badge « OpenBTP ») : refusés par l'API (409 `CHAMP_OPENBTP`), pas seulement grisés. Pour un employeur synchronisé, seule la langue par défaut se règle dans Pointage. Pour un ouvrier interne synchronisé : nom, prénom, contact, employeur et statut actif viennent d'OpenBTP ; NISS, qualité, Limosa et langue se règlent dans Pointage.
+- Un nouveau code d'activation annule les codes non utilisés du même intervenant. Le lien `PUBLIC_URL/activer/{code}` porte l'adresse du serveur (une seule app pour plusieurs organisations). Les liens universels qui ouvrent l'app directement arrivent aux lots 5 et 8 ; d'ici là, la page publique affiche le code.
+- QR du chantier : lien `PUBLIC_URL/chantier/{id}`, à afficher à l'entrée du chantier (l'app l'utilisera au lot 5).
+- Import d'intervenants : CSV (`;` ou `,`) ou Excel, en 2 temps (vérification puis création). Un NISS déjà connu est signalé comme doublon, jamais écrasé. Le rapport ne reprend jamais le NISS.
+- Les autorisations créées par OpenBTP (planning, commandes) ne se désactivent pas dans Pointage : elles suivent OpenBTP.
+- Textes du back-office écrits en français directement dans les écrans. Les libellés (statuts, qualités, langues) sont centralisés dans `apps/admin/src/lib/libelles.ts`. L'extraction complète vers l'i18n se fera quand le néerlandais sera demandé.
+- Anomalies, Exports et Paramètres : pages « lot 7 » pour l'instant.
 
 ## Glossaire FR → EN (pour lire le code)
 | Prisma (FR) | Code (EN) |

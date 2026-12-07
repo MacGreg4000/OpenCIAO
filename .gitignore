@@ -9,3 +9,6 @@ docker/data/
 docker/secrets/
 .DS_Store
 apps/server/secrets/
+
+# Local Claude Code tooling
+.claude/
