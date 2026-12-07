@@ -1,0 +1,46 @@
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-600.woff2') format('woff2'); }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply min-h-screen bg-fond font-sans text-texte antialiased dark:bg-fond-dark dark:text-texte-dark;
+    background-image: radial-gradient(60% 55% at 8% 4%, #bfe4ff 0, transparent 70%),
+      radial-gradient(55% 60% at 96% 12%, #cdd6ff 0, transparent 70%),
+      radial-gradient(70% 60% at 78% 100%, #b5eefb 0, transparent 70%), linear-gradient(160deg, #f6faff, #e6f0ff);
+    background-attachment: fixed;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image: radial-gradient(55% 55% at 6% 0%, rgba(31, 107, 255, 0.42) 0, transparent 70%),
+        radial-gradient(50% 55% at 100% 18%, rgba(34, 224, 255, 0.2) 0, transparent 70%),
+        linear-gradient(160deg, #071027, #050b1c);
+    }
+  }
+}
+
+@layer components {
+  .ob-card {
+    @apply rounded-card border border-white/90 bg-white/75 p-6 backdrop-blur-xl dark:border-blue-300/20 dark:bg-panel-dark/80;
+    box-shadow: 0 12px 34px rgba(42, 92, 180, 0.16);
+  }
+  .ob-input {
+    @apply w-full rounded-input border border-[#c9d8f2] bg-white px-3 py-2.5 text-[15px] text-gray-900 shadow-sm outline-none
+      focus:border-accent focus:ring-4 focus:ring-accent/25 dark:border-[#2b4178] dark:bg-[#0f1f45] dark:text-gray-50;
+  }
+  .ob-label { @apply mb-1 block text-[13px] font-semibold text-gray-700 dark:text-gray-200; }
+  .ob-btn-primary {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-[14px] font-semibold text-white
+      disabled:opacity-60;
+    background: linear-gradient(140deg, #1f6bff, #21c4f3);
+    box-shadow: 0 8px 20px rgba(31, 107, 255, 0.34);
+  }
+  .ob-btn {
+    @apply inline-flex min-h-[40px] items-center justify-center rounded-full border border-gray-200 bg-white/80 px-4 text-[13px]
+      font-semibold text-gray-700 hover:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100;
+  }
+  .ob-error { @apply rounded-row bg-probleme/10 px-3 py-2 text-[13px] font-semibold text-[#be123c] dark:text-rose-300; }
+}

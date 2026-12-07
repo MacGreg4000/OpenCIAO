@@ -1,0 +1,61 @@
+# Pointage chantier — Docker Compose (NAS Synology, à côté d'OpenBTP).
+# Dev : `docker compose -f docker/docker-compose.yml up -d pointage-db`
+# Prod : copier .env.example vers docker/.env, remplir les secrets, puis `docker compose -f docker/docker-compose.yml up -d --build`.
+name: pointage
+
+services:
+  pointage-db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MARIADB_DATABASE: pointage
+      MARIADB_USER: pointage
+      MARIADB_PASSWORD: ${DB_PASSWORD:-pointage}
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-time-zone=+00:00"]
+    ports:
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    volumes:
+      - pointage-db-data:/var/lib/mysql
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  pointage-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    restart: unless-stopped
+    depends_on:
+      pointage-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: mysql://pointage:${DB_PASSWORD:-pointage}@pointage-db:3306/pointage
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:-http://localhost:8090}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      NISS_ENCRYPTION_KEY: ${NISS_ENCRYPTION_KEY:-}
+      NISS_HASH_KEY: ${NISS_HASH_KEY:-}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-4000}:4000"
+
+  pointage-admin:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.admin
+    restart: unless-stopped
+    depends_on:
+      - pointage-server
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-8090}:80"
+
+volumes:
+  pointage-db-data:

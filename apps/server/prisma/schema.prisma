@@ -1,0 +1,307 @@
+// Pointage chantier — data model (SPEC §6).
+// Model and field names in French as in the spec (docs/DECISIONS.md D2).
+// Status fields are Strings validated by zod enums in @pointage/shared.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // MariaDB 10.11
+  url      = env("DATABASE_URL")
+}
+
+model Organisation {
+  id          String   @id @default(cuid())
+  nom         String
+  numeroBce   String
+  parametres  Json // see PARAMETRES_PAR_DEFAUT in @pointage/shared
+  onssEnv     String   @default("SIMULATION") // SIMULATION | PRODUCTION
+  // ONSS certificate: reference to a file/secret mounted outside the DB, never the certificate itself
+  certificatRef       String?
+  certificatExpireLe  DateTime?
+  actif       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  utilisateurs  UtilisateurAdmin[]
+  employeurs    Employeur[]
+  intervenants  Intervenant[]
+  chantiers     Chantier[]
+  pointages     Pointage[]
+  journal       Journal[]
+  connecteurs   Connecteur[]
+}
+
+model UtilisateurAdmin {
+  id                String    @id @default(cuid())
+  organisationId    String
+  email             String    @unique
+  nom               String?
+  motDePasseHash    String
+  totpSecretChiffre String?   @db.VarChar(255) // AES-256-GCM, set at enrolment
+  totpActif         Boolean   @default(false) // true once the first code is verified
+  totpDernierPas    Int? // last accepted TOTP time step (anti-replay)
+  role              String // SUPER_ADMIN | ADMIN | PRESENCES | LECTURE
+  actif             Boolean   @default(true)
+  derniereConnexion DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  sessions     Session[]
+
+  @@index([organisationId])
+}
+
+model Session {
+  id               String   @id @default(cuid())
+  utilisateurId    String
+  jetonHash        String   @unique // sha256 of the opaque cookie value
+  totpValide       Boolean  @default(false) // false = partial session (password only)
+  expireLe         DateTime
+  derniereActivite DateTime @default(now())
+  ip               String?
+  userAgent        String?  @db.VarChar(500)
+  createdAt        DateTime @default(now())
+
+  utilisateur UtilisateurAdmin @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@index([utilisateurId])
+}
+
+model Employeur {
+  id                String    @id @default(cuid())
+  organisationId    String
+  raisonSociale     String
+  type              String // INTERNE | SOUS_TRAITANT_BE | SOUS_TRAITANT_ETRANGER
+  numeroBce         String?
+  numeroTvaEtranger String?
+  pays              String?
+  emailContact      String?
+  langue            String    @default("fr")
+  actif             Boolean   @default(true)
+  // sync
+  sourceExterne     String? // "openbtp"
+  idExterne         String?
+  majExterneLe      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organisation  Organisation   @relation(fields: [organisationId], references: [id])
+  intervenants  Intervenant[]
+  autorisations Autorisation[]
+
+  @@unique([organisationId, sourceExterne, idExterne])
+  @@index([organisationId])
+}
+
+model Intervenant {
+  id              String    @id @default(cuid())
+  organisationId  String
+  employeurId     String
+  nom             String
+  prenom          String
+  nissChiffre     String    @db.VarChar(255) // NISS or BIS, AES-256-GCM
+  nissHash        String // HMAC-SHA256, search / uniqueness
+  qualite         String // SALARIE | INDEPENDANT | INTERIMAIRE | STAGIAIRE | ETUDIANT
+  limosaReference String?
+  limosaDebut     DateTime?
+  limosaFin       DateTime?
+  telephone       String?
+  email           String?
+  langue          String    @default("fr")
+  actif           Boolean   @default(true)
+  sourceExterne   String?
+  idExterne       String?
+  majExterneLe    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organisation    Organisation     @relation(fields: [organisationId], references: [id])
+  employeur       Employeur        @relation(fields: [employeurId], references: [id])
+  appareils       Appareil[]
+  codesActivation CodeActivation[]
+  autorisations   Autorisation[]
+  pointages       Pointage[]
+
+  @@unique([organisationId, nissHash])
+  @@index([employeurId])
+}
+
+model Chantier {
+  id                String    @id @default(cuid())
+  organisationId    String
+  nom               String
+  client            String?
+  adresse           String?
+  statut            String // PREPARATION | EN_COURS | TERMINE
+  montantHtva       Decimal?  @db.Decimal(14, 2)
+  ciaoActif         Boolean   @default(false) // subject to the CIAO obligation
+  envoiOnss         Boolean   @default(true) // false = internal clocking only
+  referenceCatena   String?   @db.VarChar(13)
+  numeroDeclaration String? // former works declaration number, informative
+  geoLatitude       Float?
+  geoLongitude      Float?
+  geoRayonMetres    Int       @default(150)
+  ciaoDebut         DateTime?
+  ciaoFin           DateTime? // provisional acceptance
+  actif             Boolean   @default(true)
+  sourceExterne     String?
+  idExterne         String?
+  majExterneLe      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organisation  Organisation   @relation(fields: [organisationId], references: [id])
+  autorisations Autorisation[]
+  pointages     Pointage[]
+
+  @@unique([organisationId, sourceExterne, idExterne])
+  @@index([organisationId, statut])
+}
+
+model Autorisation {
+  id            String    @id @default(cuid())
+  chantierId    String
+  intervenantId String?
+  employeurId   String? // authorises a whole subcontractor team
+  origine       String // MANUELLE | PLANNING_OPENBTP | COMMANDE_OPENBTP
+  debut         DateTime?
+  fin           DateTime?
+  sourceExterne String?
+  idExterne     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  chantier    Chantier     @relation(fields: [chantierId], references: [id])
+  intervenant Intervenant? @relation(fields: [intervenantId], references: [id])
+  employeur   Employeur?   @relation(fields: [employeurId], references: [id])
+
+  @@index([chantierId])
+  @@index([intervenantId])
+  @@index([employeurId])
+}
+
+model Appareil {
+  id             String    @id @default(cuid())
+  intervenantId  String
+  plateforme     String // ios | android
+  modele         String?
+  versionApp     String?
+  jetonHash      String    @unique // sha256 of the 256-bit device token
+  pushToken      String?   @db.VarChar(300)
+  revoque        Boolean   @default(false)
+  dernierContact DateTime?
+  createdAt      DateTime  @default(now())
+
+  intervenant Intervenant @relation(fields: [intervenantId], references: [id])
+  pointages   Pointage[]
+
+  @@index([intervenantId])
+}
+
+model CodeActivation {
+  id            String    @id @default(cuid())
+  intervenantId String
+  code          String    @unique
+  expireLe      DateTime
+  utiliseLe     DateTime?
+  createdAt     DateTime  @default(now())
+
+  intervenant Intervenant @relation(fields: [intervenantId], references: [id])
+
+  @@index([intervenantId])
+}
+
+model Pointage {
+  id                   String    @id @default(cuid())
+  organisationId       String
+  idLocal              String    @unique // idempotency key generated by the phone
+  intervenantId        String
+  chantierId           String
+  appareilId           String
+  type                 String // IN | OUT
+  horodatage           DateTime  @db.DateTime(3) // retained real time, UTC
+  horodatageTelephone  DateTime  @db.DateTime(3) // as sent by the phone
+  recuServeurLe        DateTime  @default(now()) @db.DateTime(3)
+  latitude             Float
+  longitude            Float
+  precisionMetres      Float
+  distanceCentreMetres Float
+  source               String // NOTIFICATION | MANUEL | RAPPEL
+  statut               String // A_ENVOYER | ENVOYE | ERREUR_DEFINITIVE | HORS_DELAI | NON_TRANSMIS
+  motifStatut          String? // why ERREUR_DEFINITIVE / HORS_DELAI
+  onssId               String?
+  onssValidite         String? // PENDING | VALIDATED | FAILED
+  onssRemarques        Json?
+  onssErreurs          Json?
+  tentatives           Int       @default(0)
+  prochainControleOnss DateTime?
+  synchroOpenbtpLe     DateTime?
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  intervenant  Intervenant  @relation(fields: [intervenantId], references: [id])
+  chantier     Chantier     @relation(fields: [chantierId], references: [id])
+  appareil     Appareil     @relation(fields: [appareilId], references: [id])
+
+  @@index([intervenantId, horodatage])
+  @@index([chantierId, horodatage])
+  @@index([organisationId, statut])
+}
+
+model Journal {
+  id             String   @id @default(cuid())
+  organisationId String
+  acteur         String // "admin:<id>" | "appareil:<id>" | "systeme"
+  action         String // e.g. pointage.hors_delai
+  cible          String?
+  alerte         Boolean  @default(false) // shown as anomaly / alert
+  details        Json?
+  createdAt      DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId, createdAt])
+  @@index([organisationId, alerte])
+}
+
+model Connecteur {
+  id                      String    @id @default(cuid())
+  organisationId          String
+  type                    String // "openbtp"
+  urlBase                 String
+  cleApiChiffree          String    @db.VarChar(500)
+  secretWebhookChiffre    String    @db.VarChar(500)
+  actif                   Boolean   @default(true)
+  derniereSynchroComplete DateTime?
+  curseurs                Json // last updatedAt read per entity
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  organisation Organisation       @relation(fields: [organisationId], references: [id])
+  evenements   SynchroEvenement[]
+
+  @@unique([organisationId, type])
+}
+
+model SynchroEvenement {
+  id           String    @id @default(cuid())
+  connecteurId String
+  evenementId  String    @unique // idempotency (inbound: sender id; outbound: our id)
+  sens         String // ENTRANT | SORTANT
+  entite       String // chantier | employeur | intervenant | autorisation | pointage | presence
+  idEntite     String
+  operation    String // UPSERT | DELETE
+  payload      Json
+  statut       String // A_TRAITER | OK | ERREUR
+  tentatives   Int       @default(0)
+  prochainEssai DateTime?
+  erreur       String?   @db.Text
+  createdAt    DateTime  @default(now())
+  traiteLe     DateTime?
+
+  connecteur Connecteur @relation(fields: [connecteurId], references: [id])
+
+  @@index([connecteurId, sens, statut])
+}

@@ -1,0 +1,25 @@
+{
+  "name": "pointage",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/server",
+    "apps/admin"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @pointage/server & npm run dev -w @pointage/admin & wait",
+    "dev:server": "npm run dev -w @pointage/server",
+    "dev:admin": "npm run dev -w @pointage/admin",
+    "build": "npm run build -w @pointage/shared && npm run build -w @pointage/server && npm run build -w @pointage/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @pointage/server",
+    "db:seed": "npm run db:seed -w @pointage/server",
+    "create-admin": "npm run create-admin -w @pointage/server --",
+    "postinstall": "npm run build -w @pointage/shared"
+  }
+}
