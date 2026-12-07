@@ -18,6 +18,7 @@ export default defineConfig({
       NISS_ENCRYPTION_KEY: '0'.repeat(63) + '1',
       NISS_HASH_KEY: '0'.repeat(63) + '2',
       TOTP_ENCRYPTION_KEY: '0'.repeat(63) + '3',
+      CONNECTEUR_ENCRYPTION_KEY: '0'.repeat(63) + '4',
     },
   },
 });

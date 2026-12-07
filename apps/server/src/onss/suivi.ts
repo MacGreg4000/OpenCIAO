@@ -1,5 +1,6 @@
 import type { Organisation, Pointage } from '@prisma/client';
 import { journaliser } from '../lib/journal.js';
+import { emettrePointage } from '../sync/outbox.js';
 import { logger } from '../lib/logger.js';
 import { prisma } from '../lib/prisma.js';
 import type { OnssEnvironment } from './client.js';
@@ -92,13 +93,16 @@ async function appliquerValidite(
   if (validite === 'PENDING') prochain = prochainControlePending(p.onssEnvoyeLe ?? p.recuServeurLe, p.horodatage, now);
   else if (validite === 'FAILED') prochain = prochainJalon(p.horodatage, now);
 
-  await prisma.pointage.update({
-    where: { id: p.id },
-    data: {
-      onssValidite: validite,
-      onssRemarques: remarques.map((r) => ({ code: normaliserCodeRemarque(r.code ?? ''), labels: r.labels ?? {} })),
-      prochainControleOnss: prochain,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.pointage.update({
+      where: { id: p.id },
+      data: {
+        onssValidite: validite,
+        onssRemarques: remarques.map((r) => ({ code: normaliserCodeRemarque(r.code ?? ''), labels: r.labels ?? {} })),
+        prochainControleOnss: prochain,
+      },
+    });
+    if (validite !== p.onssValidite) await emettrePointage(tx, p.id, false);
   });
   if (validite === 'FAILED' && codes.join() !== anciens.join()) {
     await journaliser(prisma, {

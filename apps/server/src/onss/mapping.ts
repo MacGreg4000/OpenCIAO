@@ -43,6 +43,7 @@ export function toPresenceRegistration(p: PointageAEnvoyer, organisation: Organi
   if (!REGLES.regexReferenceCatena.test(catena)) {
     throw new MappingError('REFERENCE_CATENA_INVALIDE', 'Référence Catena manquante ou invalide');
   }
+  if (!p.intervenant.nissChiffre) throw new MappingError('NISS_MANQUANT', "NISS / numéro BIS manquant dans la fiche de l'intervenant");
   const ssin = decryptNiss(p.intervenant.nissChiffre);
   if (!/^\d{11}$/.test(ssin)) throw new MappingError('NISS_INVALIDE', 'NISS invalide');
   return {

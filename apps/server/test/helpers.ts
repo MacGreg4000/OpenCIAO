@@ -2,9 +2,11 @@ import { PARAMETRES_PAR_DEFAUT, type PointageRequest } from '@pointage/shared';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
-import { encryptNiss, hashNiss } from '../src/lib/crypto.js';
+import { decryptTotpSecret, encryptNiss, hashNiss } from '../src/lib/crypto.js';
 import { prisma } from '../src/lib/prisma.js';
+import { totpCode } from '../src/lib/totp.js';
 import { creerCodeActivation } from '../src/services/activation.js';
+import { hashPassword } from '../src/services/adminAuth.js';
 
 export const app = createApp();
 export const api = () => request(app);
@@ -105,4 +107,19 @@ export function pointageBody(chantierId: string, over: Partial<PointageRequest> 
 /** Point at `metres` north of the site centre. */
 export function northOf(metres: number) {
   return { latitude: SITE.lat + metres / 111_195, longitude: SITE.lng };
+}
+
+/** Logged-in admin (TOTP enrolled when the role requires it). */
+export async function adminAgent(orgId: string, role = 'ADMIN') {
+  const email = `${role.toLowerCase()}-${orgId}@test.local`;
+  await prisma.utilisateurAdmin.create({ data: { organisationId: orgId, email, role, motDePasseHash: await hashPassword('password-123456') } });
+  const agent = request.agent(app);
+  const login = await agent.post('/api/admin/auth/login').send({ email, motDePasse: 'password-123456' });
+  if (login.body.etape === 'TOTP_ENROLEMENT') {
+    await agent.post('/api/admin/auth/totp/enrolement');
+    const u = await prisma.utilisateurAdmin.findUniqueOrThrow({ where: { email } });
+    const verif = await agent.post('/api/admin/auth/totp/verification').send({ code: totpCode(decryptTotpSecret(u.totpSecretChiffre!)) });
+    if (verif.status !== 200) throw new Error(`TOTP failed: ${verif.status}`);
+  }
+  return agent;
 }

@@ -1,8 +1,5 @@
-import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { decryptTotpSecret } from '../src/lib/crypto.js';
 import { prisma } from '../src/lib/prisma.js';
-import { totpCode } from '../src/lib/totp.js';
 import { OnssTokenProvider } from '../src/onss/auth.js';
 import { OnssCiaoClient } from '../src/onss/client.js';
 import { envoyerLotOnss, prochainEssai } from '../src/onss/envoi.js';
@@ -10,9 +7,8 @@ import { employerFor, MappingError, normaliserBce, onssDate, toPresenceRegistrat
 import { setOnssClientFactory } from '../src/onss/registry.js';
 import { traduireRemarque } from '../src/onss/remarques.js';
 import { prochainControlePending, prochainJalon, rafraichirRemarquesOnss, suivreValiditeOnss } from '../src/onss/suivi.js';
-import { hashPassword } from '../src/services/adminAuth.js';
 import { CLIENT_ID, startFakeOnss, type FakeOnss } from './fakeOnss.js';
-import { activate, api, app, createFixture, pointageBody, resetDb } from './helpers.js';
+import { activate, adminAgent, api, app, createFixture, pointageBody, resetDb } from './helpers.js';
 
 let fake: FakeOnss;
 
@@ -289,19 +285,6 @@ describe('remarks', () => {
 });
 
 describe('admin: ONSS environment', () => {
-  async function adminAgent(orgId: string, role = 'ADMIN') {
-    const email = `${role.toLowerCase()}@onss.test`;
-    await prisma.utilisateurAdmin.create({ data: { organisationId: orgId, email, role, motDePasseHash: await hashPassword('password-123456') } });
-    const agent = request.agent(app);
-    const login = await agent.post('/api/admin/auth/login').send({ email, motDePasse: 'password-123456' });
-    if (login.body.etape === 'TOTP_ENROLEMENT') {
-      await agent.post('/api/admin/auth/totp/enrolement');
-      const u = await prisma.utilisateurAdmin.findUniqueOrThrow({ where: { email } });
-      await agent.post('/api/admin/auth/totp/verification').send({ code: totpCode(decryptTotpSecret(u.totpSecretChiffre!)) }).expect(200);
-    }
-    return agent;
-  }
-
   it('requires ADMIN, a configured certificate and the typed confirmation; journals the switch', async () => {
     const { org } = await createFixture();
     const reader = await adminAgent(org.id, 'LECTURE');

@@ -44,6 +44,8 @@ services:
       NISS_ENCRYPTION_KEY: ${NISS_ENCRYPTION_KEY:-}
       NISS_HASH_KEY: ${NISS_HASH_KEY:-}
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
+      CONNECTEUR_ENCRYPTION_KEY: ${CONNECTEUR_ENCRYPTION_KEY:-}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8090}
       ONSS_KEYS_DIR: /run/secrets/onss
     volumes:
       # Private keys of the Chaman certificates (never in git, never in the DB).

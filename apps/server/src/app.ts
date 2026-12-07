@@ -6,6 +6,7 @@ import { config } from './lib/config.js';
 import { logger } from './lib/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { adminRouter } from './routes/admin.js';
+import { connecteursRouter } from './routes/connecteurs.js';
 import { mobileRouter } from './routes/mobile.js';
 
 export function createApp() {
@@ -25,6 +26,8 @@ export function createApp() {
       }),
     );
   }
+  // Raw body (HMAC) for webhooks: mounted before the JSON parser.
+  app.use('/api/connecteurs', connecteursRouter);
   app.use(express.json({ limit: '32kb' }));
   app.use(cookieParser());
 

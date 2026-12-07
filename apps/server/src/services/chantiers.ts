@@ -27,6 +27,7 @@ export async function chantiersAutorisesWhere(w: WorkerContext, now = new Date()
     ...base,
     autorisations: {
       some: {
+        actif: true,
         OR: [{ intervenantId: w.intervenantId }, { employeurId: w.employeurId }],
         AND: [{ OR: [{ debut: null }, { debut: { lte: now } }] }, { OR: [{ fin: null }, { fin: { gte: now } }] }],
       },

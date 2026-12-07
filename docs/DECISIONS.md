@@ -1,6 +1,6 @@
 # Décisions et écarts par rapport à la spécification
 
-Date : 7 décembre 2026 (lot 1).
+Date : 7 décembre 2026 (lots 1 à 3).
 
 ## D1 — Stack : Express + Vite (et non Next.js)
 La spec dit « même stack qu'OpenBTP » mais OpenBTP est une app Next.js 15 unique. Pour Pointage on garde ce que la spec décrit : API **Express 5** séparée (API mobile, workers ONSS, webhooks) et back-office **React + Vite**.
@@ -47,6 +47,18 @@ Relations explicites, index `organisationId`, `createdAt`/`updatedAt` sur les en
 - Un pointage est suivi dans l'environnement où il a été envoyé (`Pointage.onssEnv`).
 - Codes de remarque mis en majuscules (l'ONSS renvoie `ciao_26`). Les codes absents de la spec utilisent le libellé officiel de `/refData/remarks`.
 - La référence Catena est validée avec le motif ONSS `^[A-HJ-NP-Z0-9]{13}$` (sans I ni O).
+
+## D10 — Synchronisation OpenBTP (lot 3)
+Détails et mise en place : `docs/SYNC_OPENBTP.md`.
+- **NISS des ouvriers de sous-traitants** : lu dans OpenBTP (`Ouvrier.numeroNational`) uniquement pour créer l'ouvrier dans Pointage ou le relier par NISS. Il n'est jamais renvoyé à OpenBTP, jamais stocké dans les événements de synchro (retiré avant écriture) ni dans les logs.
+- **Ouvriers internes** sans NISS : ils peuvent pointer, mais l'envoi ONSS passe en `ERREUR_DEFINITIVE` (`NISS_MANQUANT`) tant que le NISS n'est pas saisi dans Pointage.
+- **Rien n'est supprimé** par la synchro : chantiers, employeurs, ouvriers internes et autorisations sont désactivés (`actif = false`).
+- `sourceExterne` typé par entité (`openbtp:chantier`, `openbtp:sous-traitant`…), car les ids OpenBTP de tables différentes peuvent se recouper.
+- Un chantier venu d'OpenBTP arrive avec `ciaoActif = false` : la zone, la référence Catena et l'activation CIAO se règlent dans Pointage.
+- Statut chantier : `EN_PREPARATION` (et l'ancien `A_VENIR`) → `PREPARATION`, `EN_COURS` → `EN_COURS`, `TERMINE` → `TERMINE`.
+- Clé du chantier côté OpenBTP : `Chantier.id` (cuid). Le planning (`Task.chantierId`) pointe vers `Chantier.chantierId` : OpenBTP traduit avant d'envoyer.
+- Un webhook dont les données sont invalides (référence inconnue…) répond 200 avec `statut: ERREUR` : OpenBTP ne le renvoie pas en boucle. L'événement reste visible et relançable dans l'écran Synchronisation, et la resynchro de nuit corrige l'ordre d'arrivée.
+- Resynchro complète chaque nuit à 03:00 (heure de Bruxelles), rattrapage incrémental toutes les 5 min, file sortante toutes les 5 s. Une seule instance serveur.
 
 ## Glossaire FR → EN (pour lire le code)
 | Prisma (FR) | Code (EN) |

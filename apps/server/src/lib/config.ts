@@ -15,6 +15,10 @@ const envSchema = z.object({
   NISS_ENCRYPTION_KEY: hexKey,
   NISS_HASH_KEY: hexKey,
   TOTP_ENCRYPTION_KEY: hexKey,
+  /** Encrypts connector secrets (OpenBTP API key, webhook secret). */
+  CONNECTEUR_ENCRYPTION_KEY: hexKey,
+  /** Public URL of the back-office, used in links sent to OpenBTP ("Gérer dans Pointage"). */
+  PUBLIC_URL: z.string().url().default('http://localhost:5173'),
   // ---- ONSS CIAO (docs/onss) ----
   /** OAuth token endpoint: the Production one serves both Simulation and Production. */
   ONSS_TOKEN_URL: z.string().url().default('https://services.socialsecurity.be/REST/oauth/v5/token'),

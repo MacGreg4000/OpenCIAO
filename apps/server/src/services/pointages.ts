@@ -8,6 +8,7 @@ import {
 import type { Chantier, Pointage } from '@prisma/client';
 import { HttpError } from '../lib/errors.js';
 import { journaliser, type JournalEntry } from '../lib/journal.js';
+import { emettrePointage } from '../sync/outbox.js';
 import { prisma } from '../lib/prisma.js';
 import { findChantierAutorise, type WorkerContext } from './chantiers.js';
 
@@ -176,6 +177,8 @@ export async function enregistrerPointage(ctx: PointageContext, input: PointageR
         entries.push({ ...base, action: 'pointage.limosa_expiree', alerte: true, details: { limosaFin: ctx.limosaFin.toISOString() } });
       }
       for (const e of entries) await journaliser(tx, e);
+      // Outbox: clock event + presence snapshot for OpenBTP, in the same transaction.
+      await emettrePointage(tx, pointage.id, true);
       return { pointage, cree: true };
     });
   } catch (e) {

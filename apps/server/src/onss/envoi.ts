@@ -1,6 +1,7 @@
 import { REGLES } from '@pointage/shared';
 import type { Organisation, Prisma } from '@prisma/client';
 import { journaliser } from '../lib/journal.js';
+import { emettrePointage } from '../sync/outbox.js';
 import { logger } from '../lib/logger.js';
 import { prisma } from '../lib/prisma.js';
 import type { OnssCiaoClient, OnssEnvironment } from './client.js';
@@ -110,19 +111,22 @@ async function envoyer(
     const r = results[i]!;
     const created = r.createdPresenceRegistration;
     if (created && created.id != null && (!created.customReference || created.customReference === p.id)) {
-      await prisma.pointage.update({
-        where: { id: p.id },
-        data: {
-          statut: 'ENVOYE',
-          onssId: String(created.id),
-          onssEnv: env,
-          onssEnvoyeLe: now,
-          onssValidite: (created.validity ?? 'pending').toUpperCase(),
-          onssErreurs: undefined,
-          prochainEssai: null,
-          prochainControleOnss: new Date(now.getTime() + 5_000),
-          tentatives: { increment: 1 },
-        },
+      await prisma.$transaction(async (tx) => {
+        await tx.pointage.update({
+          where: { id: p.id },
+          data: {
+            statut: 'ENVOYE',
+            onssId: String(created.id),
+            onssEnv: env,
+            onssEnvoyeLe: now,
+            onssValidite: (created.validity ?? 'pending').toUpperCase(),
+            onssErreurs: undefined,
+            prochainEssai: null,
+            prochainControleOnss: new Date(now.getTime() + 5_000),
+            tentatives: { increment: 1 },
+          },
+        });
+        await emettrePointage(tx, p.id, false);
       });
       stats.envoyes++;
     } else {
@@ -198,6 +202,7 @@ async function refuser(p: { id: string; organisationId: string }, org: Organisat
       alerte: true,
       details: { motif, erreurs },
     });
+    await emettrePointage(tx, p.id, false);
   });
 }
 

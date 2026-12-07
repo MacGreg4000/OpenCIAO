@@ -104,8 +104,10 @@ model Intervenant {
   employeurId     String
   nom             String
   prenom          String
-  nissChiffre     String    @db.VarChar(255) // NISS or BIS, AES-256-GCM
-  nissHash        String // HMAC-SHA256, search / uniqueness
+  // NISS or BIS, AES-256-GCM. Nullable: an internal worker synced from OpenBTP may not have it yet
+  // (clocking is then recorded but cannot be sent to ONSS until it is filled in).
+  nissChiffre     String?   @db.VarChar(255)
+  nissHash        String? // HMAC-SHA256, search / uniqueness
   qualite         String // SALARIE | INDEPENDANT | INTERIMAIRE | STAGIAIRE | ETUDIANT
   limosaReference String?
   limosaDebut     DateTime?
@@ -128,6 +130,7 @@ model Intervenant {
   pointages       Pointage[]
 
   @@unique([organisationId, nissHash])
+  @@unique([organisationId, sourceExterne, idExterne])
   @@index([employeurId])
 }
 
@@ -171,6 +174,7 @@ model Autorisation {
   origine       String // MANUELLE | PLANNING_OPENBTP | COMMANDE_OPENBTP
   debut         DateTime?
   fin           DateTime?
+  actif         Boolean   @default(true) // never deleted: deactivated when removed upstream
   sourceExterne String?
   idExterne     String?
   createdAt     DateTime  @default(now())
@@ -180,9 +184,11 @@ model Autorisation {
   intervenant Intervenant? @relation(fields: [intervenantId], references: [id])
   employeur   Employeur?   @relation(fields: [employeurId], references: [id])
 
+  @@unique([chantierId, sourceExterne, idExterne])
   @@index([chantierId])
   @@index([intervenantId])
   @@index([employeurId])
+  @@index([sourceExterne, idExterne])
 }
 
 model Appareil {
@@ -289,7 +295,8 @@ model Connecteur {
   secretWebhookChiffre    String    @db.VarChar(500)
   actif                   Boolean   @default(true)
   derniereSynchroComplete DateTime?
-  curseurs                Json // last updatedAt read per entity
+  derniereSynchroReussie  DateTime? // any successful exchange (banner after 15 min without)
+  curseurs                Json // per inbound entity: { majDepuis, apresId }
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
 
