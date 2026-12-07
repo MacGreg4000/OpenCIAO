@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Pointage chantier",
+    "slug": "pointage-chantier",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "pointage",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#05122B",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "be.secotech.pointage",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "be.secotech.pointage",
+      "adaptiveIcon": {
+        "backgroundColor": "#05122B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ],
+      "expo-sqlite",
+      "expo-localization",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La caméra sert uniquement à scanner le QR code d'activation et celui du chantier.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Ta position est lue uniquement au moment où tu pointes, pour vérifier que tu es sur le chantier (obligation ONSS)."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Face ID confirme que c'est bien toi qui pointes."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

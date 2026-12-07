@@ -72,6 +72,20 @@ Détails et mise en place : `docs/SYNC_OPENBTP.md`.
 - Textes du back-office écrits en français directement dans les écrans. Les libellés (statuts, qualités, langues) sont centralisés dans `apps/admin/src/lib/libelles.ts`. L'extraction complète vers l'i18n se fera quand le néerlandais sera demandé.
 - Anomalies, Exports et Paramètres : pages « lot 7 » pour l'instant.
 
+## D12 — App mobile (lot 5)
+- Expo SDK 58 + expo-router, hors des workspaces npm (React 19 côté mobile, React 18 côté back-office). `@pointage/shared` est lié par `file:` et Metro surveille `packages/shared`.
+- Activation : langue → QR ou code à 8 caractères → « C'est bien toi ? » → PIN → Face ID / empreinte (facultatif) → explication de la position → « Tout est prêt ». Le jeton n'est gardé qu'après « Oui, c'est moi ». Le code est consommé dès la lecture : si ce n'est pas la bonne personne, l'admin génère un nouveau code. Un téléphone activé mais sans PIN (app fermée en cours de route) reprend au choix du PIN.
+- PIN : 4 chiffres, codes triviaux refusés, salé + SHA-256 dans le trousseau. Après 5 erreurs : 30 s d'attente, doublée à chaque erreur (15 min max). Le code du téléphone n'est pas accepté à la place de notre PIN.
+- Identification : à chaque pointage, ou une fois par jour selon le paramètre `biometrie` de l'organisation.
+- État IN/OUT affiché : le plus récent entre la vue du serveur et la file du téléphone (un pointage hors ligne compte tout de suite). Un IN de plus de 24 h ne compte plus (même règle que le serveur).
+- Zone : contrôlée d'abord sur le téléphone, avec la même règle que le serveur, pour une réponse immédiate (« chantier le plus proche à 2,7 km »). Plusieurs chantiers à portée : l'ouvrier choisit. OUT : uniquement sur le chantier du IN.
+- Hors ligne : le pointage est écrit dans la file SQLite puis envoyé dans l'ordre ; refus définitif (4xx) affiché à l'ouvrier ; 401 → écran « téléphone désactivé ». Bandeau rouge après 8 min d'attente (l'ONSS refuse au-delà de 10 min).
+- Version minimale : envoyée par le serveur ; en dessous, écran « mise à jour nécessaire ».
+- Traductions des 9 autres langues faites automatiquement : à faire relire (`packages/shared/src/i18n/A_RELIRE.md`). Le typage garantit qu'aucune clé ne manque.
+- Aperçu web réservé au développement : la file passe par le stockage du navigateur (`db.web.ts`), et le serveur n'autorise les appels depuis `http://localhost:*` qu'en développement (CORS).
+- Liens universels (`/activer/CODE` ouvre l'app) : configurés dans `app.config.js` dès que le serveur est en HTTPS. Restent à publier sur le serveur `apple-app-site-association` et `assetlinks.json` (il faut l'identifiant d'équipe Apple et l'empreinte de signature Android).
+- Pas encore fait : rappels et notifications (lot 6) et scan du QR du chantier à l'entrée (la lecture du lien existe dans `logic/activation.ts`).
+
 ## Glossaire FR → EN (pour lire le code)
 | Prisma (FR) | Code (EN) |
 |---|---|

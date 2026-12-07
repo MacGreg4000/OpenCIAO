@@ -9,6 +9,21 @@ import { adminRouter } from './routes/admin.js';
 import { connecteursRouter } from './routes/connecteurs.js';
 import { mobileRouter } from './routes/mobile.js';
 
+/**
+ * Development only: the Expo web preview (localhost) calls the mobile API from a
+ * browser. The phone apps do not need CORS; production never sends these headers.
+ */
+const corsAppercuWeb: express.RequestHandler = (req, res, next) => {
+  const origin = req.headers.origin;
+  if (!origin || !/^http:\/\/localhost:\d+$/.test(origin)) return next();
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT');
+  res.setHeader('Vary', 'Origin');
+  if (req.method === 'OPTIONS') return void res.sendStatus(204);
+  next();
+};
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -34,6 +49,7 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
+  if (config.NODE_ENV === 'development') app.use('/api/mobile', corsAppercuWeb);
   app.use('/api/mobile', mobileRouter);
   app.use('/api/admin', adminRouter);
 
