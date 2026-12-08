@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
-import { Bouton, Ecran, Texte, Titre } from '../../components/ui';
+import { View } from 'react-native';
+import { Bouton, Ecran, Medaillon, Texte, Titre } from '../../components/ui';
 import { useSession } from '../../lib/session';
 
 /** Step 7: "All set". */
@@ -9,20 +9,25 @@ export default function Pret() {
   const { t } = useTranslation();
   const s = useSession();
   return (
-    <Ecran style={{ justifyContent: 'center' }}>
-      <View style={{ alignItems: 'center', gap: 16 }}>
-        <Text style={{ fontSize: 80 }}>👷</Text>
+    <Ecran
+      pied={
+        <Bouton
+          titre={t('activation.commencer')}
+          icone="arrow-forward"
+          onPress={() => {
+            s.terminerActivation();
+            router.replace('/');
+          }}
+        />
+      }
+    >
+      <View style={{ flex: 1, justifyContent: 'center', gap: 18 }}>
+        <Medaillon nom="checkmark-done" ton="ok" taille={110} />
         <Titre centre>{t('activation.pretTitre')}</Titre>
-        <Texte centre>{t('activation.pretTexte')}</Texte>
+        <Texte centre doux>
+          {t('activation.pretTexte')}
+        </Texte>
       </View>
-      <View style={{ height: 32 }} />
-      <Bouton
-        titre={t('activation.commencer')}
-        onPress={() => {
-          s.terminerActivation();
-          router.replace('/');
-        }}
-      />
     </Ecran>
   );
 }

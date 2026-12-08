@@ -135,3 +135,56 @@ export const mobile = {
   minTouchTarget: 56,
   mainButtonScreenRatio: 0.4,
 } as const;
+
+/**
+ * Glass theme (OpenBTP globals.css: --ob-page, --ob-glass, --ob-card, --ob-border…).
+ * Page = soft linear gradient + three radial halos; surfaces = frosted translucent
+ * panels with a thin bright border and a top reflection.
+ */
+export interface Halo {
+  couleur: string;
+  opacite: number;
+  /** Centre and radii as fractions of the screen. */
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
+export const verre = {
+  light: {
+    fond: ['#f6faff', '#e6f0ff'] as const,
+    halos: [
+      { couleur: '#bfe4ff', opacite: 1, cx: 0.08, cy: 0.04, rx: 0.6, ry: 0.55 },
+      { couleur: '#cdd6ff', opacite: 1, cx: 0.96, cy: 0.12, rx: 0.55, ry: 0.6 },
+      { couleur: '#b5eefb', opacite: 1, cx: 0.78, cy: 1, rx: 0.7, ry: 0.6 },
+    ] as readonly Halo[],
+    surface: 'rgba(255,255,255,0.66)',
+    carte: 'rgba(255,255,255,0.72)',
+    bord: 'rgba(255,255,255,0.9)',
+    reflet: 'rgba(255,255,255,0.9)',
+    bulleBord: 'rgba(31,107,255,0.20)',
+    voile: 'rgba(231,240,255,0.86)',
+    ombre: 'rgba(42,92,180,0.16)',
+  },
+  dark: {
+    // Plain deep navy, one soft blue light at the top: no purple cast.
+    fond: ['#0a1733', '#040a19'] as const,
+    halos: [
+      { couleur: '#1F6BFF', opacite: 0.26, cx: 0.1, cy: 0, rx: 0.75, ry: 0.45 },
+      { couleur: '#21C4F3', opacite: 0.08, cx: 0.95, cy: 0.15, rx: 0.5, ry: 0.4 },
+    ] as readonly Halo[],
+    surface: 'rgba(24,46,98,0.58)',
+    carte: 'rgba(36,66,134,0.30)',
+    bord: 'rgba(130,180,255,0.18)',
+    reflet: 'rgba(140,190,255,0.08)',
+    bulleBord: 'rgba(130,180,255,0.32)',
+    voile: 'rgba(7,16,42,0.86)',
+    ombre: 'rgba(0,6,28,0.45)',
+  },
+  /** Blur radius behind glass surfaces (px). */
+  flou: 20,
+} as const;
+
+/** Gradient of the IN state (emerald), same 140° direction as the accent gradient. */
+export const gradientOk = { angleDeg: 140, colors: ['#059669', '#34d399'] as const };

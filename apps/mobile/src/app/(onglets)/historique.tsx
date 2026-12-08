@@ -1,37 +1,36 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Carte, Texte, Titre } from '../../components/ui';
+import { Text, View } from 'react-native';
+import { Bandeau, Ecran, Groupe, Ligne, Pastille, Puce, Titre, type NomIcone } from '../../components/ui';
 import { appel, type PointageServeur } from '../../lib/api';
 import { ecrireCache, lireCache } from '../../lib/db';
 import { lignes } from '../../lib/file';
-import { useTheme, type Theme } from '../../lib/theme';
+import { useTheme, type Ton } from '../../lib/theme';
 
-interface Ligne {
+interface Entree {
   id: string;
   type: 'IN' | 'OUT';
   horodatage: string;
   chantier: string;
-  statut: { texte: string; couleur: string };
+  statut: { texte: string; ton: Ton; icone: NomIcone };
 }
 
 const JOURS = 30;
 
-function statutServeur(p: PointageServeur, t: (k: string) => string, th: Theme) {
-  if (p.onssValidite === 'VALIDATED') return { texte: t('historique.onssValide'), couleur: th.ok };
-  if (p.onssValidite === 'FAILED' || p.statut === 'ERREUR_DEFINITIVE') return { texte: t('historique.onssRefuse'), couleur: th.probleme };
-  if (p.statut === 'NON_TRANSMIS') return { texte: t('statut.nonTransmis'), couleur: th.ok };
-  if (p.statut === 'ENVOYE') return { texte: t('historique.onssEnCours'), couleur: th.attente };
-  return { texte: t('statut.envoye'), couleur: th.ok };
+function statutServeur(p: PointageServeur, t: (k: string) => string): Entree['statut'] {
+  if (p.onssValidite === 'VALIDATED') return { texte: t('historique.onssValide'), ton: 'ok', icone: 'shield-checkmark' };
+  if (p.onssValidite === 'FAILED' || p.statut === 'ERREUR_DEFINITIVE') return { texte: t('historique.onssRefuse'), ton: 'probleme', icone: 'alert-circle' };
+  if (p.statut === 'NON_TRANSMIS') return { texte: t('statut.nonTransmis'), ton: 'ok', icone: 'checkmark' };
+  if (p.statut === 'ENVOYE') return { texte: t('historique.onssEnCours'), ton: 'attente', icone: 'hourglass' };
+  return { texte: t('statut.envoye'), ton: 'ok', icone: 'checkmark' };
 }
 
 /** Last 30 days (SPEC §8.4): server history + events still waiting on the phone. */
 export default function Historique() {
   const { t } = useTranslation();
   const th = useTheme();
-  const [liste, setListe] = useState<Ligne[] | null>(null);
+  const [liste, setListe] = useState<Entree[] | null>(null);
   const [charge, setCharge] = useState(false);
 
   const charger = useCallback(async () => {
@@ -45,7 +44,7 @@ export default function Historique() {
       // offline: cached history
     }
     const connus = new Set(serveur.map((p) => p.idLocal));
-    const locaux: Ligne[] = (await lignes(100))
+    const locaux: Entree[] = (await lignes(100))
       .filter((l) => l.etat !== 'ENVOYE' && !connus.has(l.id_local))
       .map((l) => ({
         id: l.id_local,
@@ -54,19 +53,19 @@ export default function Historique() {
         chantier: l.chantier_nom,
         statut:
           l.etat === 'REFUSE'
-            ? { texte: `${t('statut.probleme')} ${t(`pointage.erreurs.${l.erreur}`, { defaultValue: '' })}`, couleur: th.probleme }
-            : { texte: t('statut.enAttente'), couleur: th.attente },
+            ? { texte: `${t('statut.probleme')} ${t(`pointage.erreurs.${l.erreur}`, { defaultValue: '' })}`.trim(), ton: 'probleme', icone: 'alert-circle' }
+            : { texte: t('statut.enAttente'), ton: 'attente', icone: 'cloud-upload' },
       }));
-    const distants: Ligne[] = serveur.map((p) => ({
+    const distants: Entree[] = serveur.map((p) => ({
       id: p.id,
       type: p.type,
       horodatage: p.horodatage,
       chantier: p.chantierNom ?? '',
-      statut: statutServeur(p, t, th),
+      statut: statutServeur(p, t),
     }));
     setListe([...locaux, ...distants].sort((a, b) => b.horodatage.localeCompare(a.horodatage)));
     setCharge(false);
-  }, [t, th]);
+  }, [t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -74,31 +73,44 @@ export default function Historique() {
     }, [charger]),
   );
 
-  const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-BE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Brussels' });
+  const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' });
   const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' });
 
+  // One group per day, most recent first.
+  const jours: { jour: string; lignes: Entree[] }[] = [];
+  for (const l of liste ?? []) {
+    const j = jour(l.horodatage);
+    if (jours.at(-1)?.jour === j) jours.at(-1)!.lignes.push(l);
+    else jours.push({ jour: j, lignes: [l] });
+  }
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: th.fond }} edges={['top']}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 10 }} refreshControl={<RefreshControl refreshing={charge} onRefresh={() => void charger()} />}>
-        <Titre>{t('historique.titre')}</Titre>
-        {liste?.length === 0 && <Texte doux>{t('historique.vide')}</Texte>}
-        {liste?.map((l) => (
-          <Carte key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View style={{ width: 56, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: l.type === 'IN' ? th.ok : th.accent }}>
-              <Texte gras couleur="#fff">
-                {l.type}
-              </Texte>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Texte gras>
-                {heure(l.horodatage)} · {jour(l.horodatage)}
-              </Texte>
-              <Texte doux>{l.chantier}</Texte>
-              <Texte couleur={l.statut.couleur}>{l.statut.texte}</Texte>
-            </View>
-          </Carte>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+    <Ecran defiler onglet rafraichir={{ actif: charge, lancer: () => void charger() }}>
+      <Titre>{t('historique.titre')}</Titre>
+      {liste?.length === 0 && <Bandeau texte={t('historique.vide')} ton="neutre" icone="time-outline" />}
+      {jours.map((j) => (
+        <Groupe key={j.jour} titre={j.jour}>
+          {j.lignes.map((l) => (
+            <Ligne
+              key={l.id}
+              titre={l.chantier}
+              sousTitre={null}
+              gauche={
+                <View style={{ alignItems: 'center', gap: 4, width: 44 }}>
+                  <Pastille nom={l.type === 'IN' ? 'log-in-outline' : 'log-out-outline'} ton={l.type === 'IN' ? 'ok' : 'accent'} />
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: l.type === 'IN' ? th.ok : th.accent }}>{l.type}</Text>
+                </View>
+              }
+              droite={
+                <View style={{ alignItems: 'flex-end', gap: 6, maxWidth: '44%' }}>
+                  <Text style={{ fontSize: 22, fontWeight: '700', color: th.texte, fontVariant: ['tabular-nums'] }}>{heure(l.horodatage)}</Text>
+                  <Puce texte={l.statut.texte} ton={l.statut.ton} icone={l.statut.icone} />
+                </View>
+              }
+            />
+          ))}
+        </Groupe>
+      ))}
+    </Ecran>
   );
 }

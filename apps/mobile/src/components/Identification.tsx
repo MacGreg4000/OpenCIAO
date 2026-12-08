@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, View } from 'react-native';
+import { Modal } from 'react-native';
 import { attentePin, biometrieActive, identificationNecessaire, marquerIdentifie, verifierBiometrie, verifierPin, type TypeBiometrie } from '../lib/auth';
 import type { ParametresApp } from '../lib/api';
 import { useTheme } from '../lib/theme';
 import { ClavierPin } from './ClavierPin';
-import { Bandeau, Bouton, Ecran, Titre } from './ui';
+import { Bandeau, Bouton, Ecran, Icone, Titre } from './ui';
 
 /**
  * "Confirm it's you" before clocking: biometrics first, PIN as fallback.
@@ -65,26 +65,34 @@ export function useIdentification(parametres: ParametresApp | null) {
 
   const fenetre = (
     <Modal visible={visible} animationType="slide" onRequestClose={() => finir(false)}>
-      <Ecran style={{ alignItems: 'center' }}>
-        <Titre centre>{t('pointage.confirmerIdentite')}</Titre>
+      <Ecran
+        style={{ alignItems: 'center', justifyContent: 'center', gap: 20 }}
+        pied={
+          <>
+            {bio && (
+              <Bouton
+                variante="secondaire"
+                icone={bio === 'faceId' ? 'scan' : 'finger-print'}
+                titre={t('pin.utiliserBiometrie', { type: t(`biometrie.${bio}`) })}
+                onPress={async () => {
+                  if (await essayerBio()) finir(true);
+                }}
+              />
+            )}
+            <Bouton variante="discret" titre={t('commun.annuler')} onPress={() => finir(false)} />
+          </>
+        }
+      >
+        <Icone nom="lock-closed" taille={30} couleur={th.accent} />
+        <Titre centre taille={26}>
+          {t('pointage.confirmerIdentite')}
+        </Titre>
         {attente > 0 ? (
-          <Bandeau texte={t('pin.attendre', { secondes: Math.ceil(attente / 1000) })} couleur={th.probleme} />
+          <Bandeau texte={t('pin.attendre', { secondes: Math.ceil(attente / 1000) })} ton="probleme" icone="hourglass" />
         ) : (
-          erreur && <Bandeau texte={erreur} couleur={th.probleme} />
+          erreur && <Bandeau texte={erreur} ton="probleme" />
         )}
         <ClavierPin valeur={valeur} onChange={setValeur} onComplet={(v) => void complet(v)} desactive={attente > 0} />
-        <View style={{ width: '100%', gap: 8 }}>
-          {bio && (
-            <Bouton
-              variante="secondaire"
-              titre={t('pin.utiliserBiometrie', { type: t(`biometrie.${bio}`) })}
-              onPress={async () => {
-                if (await essayerBio()) finir(true);
-              }}
-            />
-          )}
-          <Bouton variante="discret" titre={t('commun.annuler')} onPress={() => finir(false)} />
-        </View>
       </Ecran>
     </Modal>
   );

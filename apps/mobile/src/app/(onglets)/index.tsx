@@ -1,14 +1,16 @@
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useIdentification } from '../../components/Identification';
-import { Bandeau, Bouton, Carte, Ecran, Texte, Titre } from '../../components/ui';
+import { Avatar, Bandeau, Bouton, Carte, Ecran, Groupe, Icone, Ligne, Pastille, Puce, Surtitre, Texte, Titre, Verre } from '../../components/ui';
 import { evenementLocal, evenementServeur, pointer } from '../../lib/pointer';
 import { PositionIndisponible, positionActuelle } from '../../lib/position';
 import { useSession } from '../../lib/session';
-import { useTheme } from '../../lib/theme';
+import { alpha, useTheme } from '../../lib/theme';
 import { attenteTropLongue } from '../../logic/envoi';
 import { etatCourant, formatDistance, verdictPointage, type EvenementConnu } from '../../logic/etat';
 
@@ -17,7 +19,7 @@ const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-BE', { hour:
 
 /** Main screen (SPEC §8.2): status, one giant IN/OUT button. */
 export default function Pointer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const th = useTheme();
   const s = useSession();
   const { identifier, fenetre } = useIdentification(s.parametres);
@@ -37,7 +39,7 @@ export default function Pointer() {
     }, [s.rafraichir]),
   );
   useEffect(() => {
-    const id = setInterval(() => setMaintenant(Date.now()), 30_000);
+    const id = setInterval(() => setMaintenant(Date.now()), 15_000);
     return () => clearInterval(id);
   }, []);
 
@@ -93,68 +95,141 @@ export default function Pointer() {
   const nom = s.profil ? `${s.profil.prenom} ${s.profil.nom}`.trim() : '';
   const occupe = etape !== 'repos';
   const couleur = type === 'IN' ? th.ok : th.accent;
+  const aujourdhui = new Date(maintenant).toLocaleDateString(i18n.language === 'fr' || i18n.language === 'nl' ? `${i18n.language}-BE` : i18n.language, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Europe/Brussels',
+  });
 
   return (
-    <Ecran defiler>
-      <Texte doux>{nom}</Texte>
-      <Carte style={{ borderColor: etat.pointeIn ? th.ok : th.bordure, borderWidth: 2 }}>
-        <Titre>{etat.pointeIn ? `🟢 ${etat.chantierNom ?? ''}` : `⚪ ${t('accueil.horsChantier')}`}</Titre>
-        {etat.pointeIn && <Texte doux>{t('accueil.pointeDepuis', { heure: heure(etat.depuis) })}</Texte>}
+    <Ecran defiler onglet>
+      <View style={styles.entete}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Surtitre>{aujourdhui}</Surtitre>
+          <Titre taille={28}>{nom}</Titre>
+          {s.profil?.employeur ? <Texte doux>{s.profil.employeur}</Texte> : null}
+        </View>
+        {nom ? <Avatar nom={nom} taille={52} /> : null}
+      </View>
+
+      <Carte teinte={etat.pointeIn ? alpha(th.ok, th.sombre ? 0.16 : 0.1) : undefined}>
+        <Puce ton={etat.pointeIn ? 'ok' : 'neutre'} texte={etat.pointeIn ? t('accueil.pointeDepuis', { heure: heure(etat.depuis) }) : t('accueil.horsChantier')} />
+        {etat.pointeIn ? (
+          <>
+            <Titre taille={24}>{etat.chantierNom ?? ''}</Titre>
+            <View style={styles.duree}>
+              <Icone nom="timer-outline" taille={30} couleur={th.ok} />
+              <Text style={[styles.dureeTexte, { color: th.texte }]}>{duree(etat.depuis, maintenant)}</Text>
+            </View>
+          </>
+        ) : (
+          <Text style={[styles.dureeTexte, { color: th.texte }]}>{heure(new Date(maintenant).toISOString())}</Text>
+        )}
       </Carte>
 
       {attenteTropLongue(s.file.plusAncien, maintenant) ? (
-        <Bandeau texte={t('statut.attenteLongue')} couleur={th.probleme} />
+        <Bandeau texte={t('statut.attenteLongue')} ton="probleme" icone="cloud-offline" />
       ) : (
-        (s.file.nombre > 0 || !s.enLigne) && <Bandeau texte={t('statut.horsLigne')} couleur={th.attente} />
+        (s.file.nombre > 0 || !s.enLigne) && <Bandeau texte={t('statut.horsLigne')} ton="attente" />
       )}
-      {s.chantiers.length === 0 && <Texte doux>{t('accueil.aucunChantier')}</Texte>}
+      {s.chantiers.length === 0 && <Bandeau texte={t('accueil.aucunChantier')} ton="neutre" icone="business-outline" />}
 
       <View style={styles.zoneBouton}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t(type === 'IN' ? 'accueil.pointerIn' : 'accueil.pointerOut')}
-          disabled={occupe}
-          onPress={() => void lancer()}
-          style={({ pressed }) => [styles.gros, { backgroundColor: couleur, transform: [{ scale: pressed ? 0.96 : 1 }], opacity: occupe ? 0.7 : 1 }]}
-        >
-          {occupe ? (
-            <>
-              <ActivityIndicator color="#fff" size="large" />
-              <Text style={styles.grosAide}>{etape === 'position' ? t('accueil.recherchePosition') : t('statut.enAttente')}</Text>
-            </>
-          ) : (
-            <Text style={styles.grosTexte}>{t(type === 'IN' ? 'accueil.pointerIn' : 'accueil.pointerOut')}</Text>
-          )}
-        </Pressable>
+        <Halo couleur={couleur} actif={!occupe} />
+        <Verre liquide rayon={150} style={styles.anneau}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(type === 'IN' ? 'accueil.pointerIn' : 'accueil.pointerOut')}
+            disabled={occupe}
+            onPress={() => void lancer()}
+            style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }], opacity: occupe ? 0.85 : 1 })}
+          >
+            <LinearGradient
+              colors={type === 'IN' ? th.degradeOk : th.degradeAccent}
+              start={{ x: 0.18, y: 0.12 }}
+              end={{ x: 0.82, y: 0.88 }}
+              style={[styles.gros, { boxShadow: `0 18px 44px ${alpha(couleur, 0.45)}` }]}
+            >
+              {occupe ? (
+                <>
+                  <ActivityIndicator color="#fff" size="large" />
+                  <Text style={styles.grosAide}>{etape === 'position' ? t('accueil.recherchePosition') : t('statut.enAttente')}</Text>
+                </>
+              ) : (
+                <>
+                  <Icone nom={type === 'IN' ? 'log-in-outline' : 'log-out-outline'} taille={52} couleur="#fff" />
+                  <Text style={styles.grosTexte}>{t(type === 'IN' ? 'accueil.pointerIn' : 'accueil.pointerOut')}</Text>
+                </>
+              )}
+            </LinearGradient>
+          </Pressable>
+        </Verre>
       </View>
 
-      {message && (
-        <Carte style={{ borderColor: th.probleme, borderWidth: 2 }}>
-          <Texte gras couleur={th.probleme}>
-            {message.texte}
-          </Texte>
-          {message.detail && <Texte>{message.detail}</Texte>}
-        </Carte>
-      )}
+      {message && <Bandeau ton="probleme" icone={message.detail ? 'location' : 'alert-circle'} texte={message.texte} detail={message.detail} />}
 
       <Modal visible={!!choix} transparent animationType="fade" onRequestClose={() => choix?.resoudre(null)}>
-        <View style={styles.voile}>
-          <Carte style={{ gap: 10 }}>
-            <Titre>{t('accueil.choisirChantier')}</Titre>
-            {choix?.liste.map((c) => <Bouton key={c.id} variante="secondaire" titre={c.nom} onPress={() => choix.resoudre(c)} />)}
-            <Bouton variante="discret" titre={t('commun.annuler')} onPress={() => choix?.resoudre(null)} />
-          </Carte>
-        </View>
+        <BlurView intensity={30} tint={th.sombre ? 'dark' : 'light'} style={styles.voile}>
+          <View style={{ gap: 12 }}>
+            <Titre taille={24}>{t('accueil.choisirChantier')}</Titre>
+            <Groupe>
+              {choix?.liste.map((c) => (
+                <Ligne key={c.id} titre={c.nom} gauche={<Pastille nom="business" />} chevron onPress={() => choix.resoudre(c)} />
+              ))}
+            </Groupe>
+            <Bouton variante="secondaire" titre={t('commun.annuler')} onPress={() => choix?.resoudre(null)} />
+          </View>
+        </BlurView>
       </Modal>
       {fenetre}
     </Ecran>
   );
 }
 
+/** Elapsed time since an ISO date, "2 h 05". */
+function duree(depuis: string, maintenant: number) {
+  const min = Math.max(0, Math.floor((maintenant - new Date(depuis).getTime()) / 60_000));
+  return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+}
+
+/** Slow pulse behind the main button: it is the one thing to press. */
+function Halo({ couleur, actif }: { couleur: string; actif: boolean }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!actif) return;
+    const boucle = Animated.loop(Animated.timing(v, { toValue: 1, duration: 2400, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }));
+    boucle.start();
+    return () => {
+      boucle.stop();
+      v.setValue(0);
+    };
+  }, [actif, v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.halo,
+        {
+          backgroundColor: alpha(couleur, 0.28),
+          opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] }),
+          transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.22] }) }],
+        },
+      ]}
+    />
+  );
+}
+
+const GROS = 244;
 const styles = StyleSheet.create({
-  zoneBouton: { alignItems: 'center', paddingVertical: 24 },
-  gros: { width: 260, height: 260, borderRadius: 130, alignItems: 'center', justifyContent: 'center', gap: 12, elevation: 6, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
-  grosTexte: { color: '#fff', fontSize: 34, fontWeight: '900', textAlign: 'center' },
-  grosAide: { color: '#fff', fontSize: 16, fontWeight: '600', textAlign: 'center', paddingHorizontal: 20 },
-  voile: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
+  entete: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 4 },
+  duree: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dureeTexte: { fontSize: 46, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  zoneBouton: { alignItems: 'center', justifyContent: 'center', paddingVertical: 28 },
+  halo: { position: 'absolute', width: GROS + 36, height: GROS + 36, borderRadius: (GROS + 36) / 2 },
+  anneau: { padding: 18, borderRadius: (GROS + 36) / 2 },
+  gros: { width: GROS, height: GROS, borderRadius: GROS / 2, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  grosTexte: { color: '#fff', fontSize: 27, fontWeight: '800', letterSpacing: 0.6, textAlign: 'center' },
+  grosAide: { color: '#fff', fontSize: 16, fontWeight: '600', textAlign: 'center', paddingHorizontal: 24 },
+  voile: { flex: 1, justifyContent: 'center', padding: 20 },
 });

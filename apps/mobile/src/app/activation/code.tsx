@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
-import { Bandeau, Bouton, Ecran, Texte, Titre } from '../../components/ui';
+import { Bandeau, Bouton, Ecran, Medaillon, Progression, Texte, Titre, Verre } from '../../components/ui';
 import { ErreurApi } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { useTheme } from '../../lib/theme';
@@ -53,44 +53,69 @@ export default function Code() {
 
   return (
     <Ecran defiler>
-      <Titre>{manuel ? t('activation.codeTitre') : t('activation.scanTitre')}</Titre>
-      {erreur && <Bandeau texte={erreur} couleur={th.probleme} />}
+      <Progression etape={2} />
+      <View style={{ gap: 16, paddingVertical: 8 }}>
+        {(manuel || !permission?.granted) && <Medaillon nom={manuel ? 'keypad' : 'qr-code'} />}
+        <Titre centre>{manuel ? t('activation.codeTitre') : t('activation.scanTitre')}</Titre>
+      </View>
+      {erreur && <Bandeau texte={erreur} ton="probleme" />}
       {manuel ? (
         <>
-          <TextInput
-            value={saisie}
-            onChangeText={(v) => setSaisie(normaliserCode(v).slice(0, 8))}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            autoFocus
-            placeholder="ABCD2345"
-            placeholderTextColor={th.texteDoux}
-            style={[styles.champ, { color: th.texte, borderColor: th.bordure, backgroundColor: th.panneau }]}
-            onSubmitEditing={() => code.length === 8 && void valider({ serveur: null, code })}
-          />
-          <Bouton titre={t('commun.continuer')} desactive={code.length !== 8} chargement={envoi} onPress={() => void valider({ serveur: null, code })} />
-          {Platform.OS !== 'web' && <Bouton variante="discret" titre={t('activation.scanTitre')} onPress={() => setManuel(false)} />}
+          <Verre rayon={20}>
+            <TextInput
+              value={saisie}
+              onChangeText={(v) => setSaisie(normaliserCode(v).slice(0, 8))}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              autoFocus
+              placeholder="ABCD2345"
+              placeholderTextColor={th.texteDoux}
+              style={[styles.champ, { color: th.texte }]}
+              onSubmitEditing={() => code.length === 8 && void valider({ serveur: null, code })}
+            />
+          </Verre>
+          <Bouton titre={t('commun.continuer')} icone="arrow-forward" desactive={code.length !== 8} chargement={envoi} onPress={() => void valider({ serveur: null, code })} />
+          {Platform.OS !== 'web' && <Bouton variante="discret" icone="qr-code" titre={t('activation.scanTitre')} onPress={() => setManuel(false)} />}
         </>
       ) : !permission ? null : !permission.granted ? (
         <>
-          <Texte>{permission.canAskAgain ? t('activation.scanAide') : t('activation.cameraRefusee')}</Texte>
-          {permission.canAskAgain && <Bouton titre={t('activation.autoriserCamera')} onPress={() => void demanderPermission()} />}
-          <Bouton variante="secondaire" titre={t('activation.saisirCode')} onPress={() => setManuel(true)} />
+          <Texte centre doux>
+            {permission.canAskAgain ? t('activation.scanAide') : t('activation.cameraRefusee')}
+          </Texte>
+          {permission.canAskAgain && <Bouton titre={t('activation.autoriserCamera')} icone="camera" onPress={() => void demanderPermission()} />}
+          <Bouton variante="secondaire" icone="keypad" titre={t('activation.saisirCode')} onPress={() => setManuel(true)} />
         </>
       ) : (
         <>
-          <Texte doux>{t('activation.scanAide')}</Texte>
+          <Texte doux centre>
+            {t('activation.scanAide')}
+          </Texte>
           <View style={styles.camera}>
             <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={envoi ? undefined : scanne} />
+            <Viseur />
           </View>
-          <Bouton variante="secondaire" titre={t('activation.saisirCode')} chargement={envoi} onPress={() => setManuel(true)} />
+          <Bouton variante="secondaire" icone="keypad" titre={t('activation.saisirCode')} chargement={envoi} onPress={() => setManuel(true)} />
         </>
       )}
     </Ecran>
   );
 }
 
+/** Four white corners framing the QR code. */
+function Viseur() {
+  const coin = { position: 'absolute' as const, width: 44, height: 44, borderColor: '#fff' };
+  return (
+    <View style={styles.viseur} pointerEvents="none">
+      <View style={[coin, { top: 0, left: 0, borderTopWidth: 5, borderLeftWidth: 5, borderTopLeftRadius: 18 }]} />
+      <View style={[coin, { top: 0, right: 0, borderTopWidth: 5, borderRightWidth: 5, borderTopRightRadius: 18 }]} />
+      <View style={[coin, { bottom: 0, left: 0, borderBottomWidth: 5, borderLeftWidth: 5, borderBottomLeftRadius: 18 }]} />
+      <View style={[coin, { bottom: 0, right: 0, borderBottomWidth: 5, borderRightWidth: 5, borderBottomRightRadius: 18 }]} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  champ: { minHeight: 64, borderRadius: 14, borderWidth: 2, fontSize: 30, letterSpacing: 6, textAlign: 'center', fontWeight: '700' },
-  camera: { height: 320, borderRadius: 22, overflow: 'hidden', backgroundColor: '#000' },
+  champ: { minHeight: 72, fontSize: 32, letterSpacing: 8, textAlign: 'center', fontWeight: '700', fontVariant: ['tabular-nums'] },
+  camera: { height: 340, borderRadius: 28, overflow: 'hidden', backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
+  viseur: { width: 220, height: 220 },
 });
