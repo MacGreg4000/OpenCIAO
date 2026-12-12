@@ -33,6 +33,9 @@ export type NomIcone = ComponentProps<typeof Ionicons>['name'];
 const DIAGONALE = { start: { x: 0.18, y: 0.12 }, end: { x: 0.82, y: 0.88 } };
 const LIQUIDE = isLiquidGlassAvailable();
 
+/** 'rgba(r,g,b,a)' → 'rgba(r,g,b,0)'. */
+const sansAlpha = (rgba: string) => rgba.replace(/,\s*[\d.]+\)$/, ',0)');
+
 export function couleurTon(t: Theme, ton: Ton) {
   return { ok: t.ok, attente: t.attente, probleme: t.probleme, accent: t.accent, neutre: t.neutre }[ton];
 }
@@ -108,7 +111,8 @@ export function Verre({
       <View style={[StyleSheet.absoluteFill, styles.coque, { borderRadius: rayon, borderColor: t.verre.bord }]} pointerEvents="none">
         <BlurView intensity={40} tint={t.sombre ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: teinte ?? (liquide ? t.verre.surface : t.verre.carte) }]} />
-        <LinearGradient colors={[t.verre.reflet, 'transparent']} locations={[0, 0.38]} style={StyleSheet.absoluteFill} />
+        {/* Fade to the same colour at zero alpha: 'transparent' is black on iOS and greys the middle. */}
+        <LinearGradient colors={[t.verre.reflet, sansAlpha(t.verre.reflet)]} locations={[0, 0.38]} style={StyleSheet.absoluteFill} />
       </View>
       {children}
     </View>
