@@ -84,7 +84,19 @@ Détails et mise en place : `docs/SYNC_OPENBTP.md`.
 - Traductions des 9 autres langues faites automatiquement : à faire relire (`packages/shared/src/i18n/A_RELIRE.md`). Le typage garantit qu'aucune clé ne manque.
 - Aperçu web réservé au développement : la file passe par le stockage du navigateur (`db.web.ts`), et le serveur n'autorise les appels depuis `http://localhost:*` qu'en développement (CORS).
 - Liens universels (`/activer/CODE` ouvre l'app) : configurés dans `app.config.js` dès que le serveur est en HTTPS. Restent à publier sur le serveur `apple-app-site-association` et `assetlinks.json` (il faut l'identifiant d'équipe Apple et l'empreinte de signature Android).
-- Pas encore fait : rappels et notifications (lot 6) et scan du QR du chantier à l'entrée (la lecture du lien existe dans `logic/activation.ts`).
+- Pas encore fait : scan du QR du chantier à l'entrée (la lecture du lien existe dans `logic/activation.ts`).
+
+## Lot 6 : géorepérage et rappels
+- **Rappels toutes les 15 min, 4 au plus** (décision de Grégory, 12/12/2026), à la place du « une notification par chantier et par sens toutes les 20 min » de la SPEC §8.4 :
+  - entrée dans la zone sans IN : notification tout de suite, puis à +15, +30, +45 et +60 min ;
+  - sortie alors qu'IN sur ce chantier : première notification après 3 min (une sortie plus courte est ignorée), puis toutes les 15 min, 4 fois ;
+  - la série s'arrête au pointage, au retour dans la zone (OUT) ou à la sortie (IN) ; elle ne redémarre pas tant qu'elle pourrait encore tourner (bord de zone qui « clignote »).
+  - Logique pure dans `apps/mobile/src/logic/rappels.ts` (testée), branchement natif dans `apps/mobile/src/lib/rappels.ts`.
+- **Vie privée** : le géorepérage tourne sur le téléphone (régions iOS / Android). Rien n'est envoyé au serveur ; seule la position du pointage l'est, comme avant. La carte des présences du back-office montre donc l'endroit du pointage IN, jamais une position en continu.
+- **Position « Toujours »** demandée à une étape 7 de l'activation (facultative, « Plus tard »), et dans Réglages. Pas de mode arrière-plan iOS `location` : la surveillance de régions n'en a pas besoin (et l'App Store le contrôle de près). Android : `ACCESS_BACKGROUND_LOCATION`.
+- **Rappel de fin de journée (17:30) en notification locale** programmée sur le téléphone quand il est IN, annulée par l'OUT, au lieu d'un push serveur : marche hors ligne, sans compte EAS ni clé APNs. Le jeton push (`PUT /push-token`) reste prévu pour plus tard.
+- **IN ouvert depuis plus de 14 h** : alerte au Journal (`pointage.in_ouvert_14h`, une seule fois par pointage), calculée par le serveur toutes les 5 min. Visible dans les anomalies au lot 7.
+- Le géorepérage ne marche ni dans Expo Go ni dans l'aperçu web (pas de tâche en arrière-plan) : l'étape et la section Réglages y sont masquées. Test sur un build de développement (simulateur ou téléphone).
 
 ## Glossaire FR → EN (pour lire le code)
 | Prisma (FR) | Code (EN) |

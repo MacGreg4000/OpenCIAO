@@ -17,8 +17,10 @@ npm test                             # logique pure : zone, état IN/OUT, file d
 
 ## Lancer
 
-Les modules natifs (SecureStore, SQLite, caméra, Face ID) demandent un **build de développement** :
-Expo Go ne suffit pas.
+- **Expo Go** (le plus rapide sur un vrai téléphone) : tous les modules de l'app y sont, **sauf les rappels** (géorepérage en arrière-plan).
+  `POINTAGE_SERVER_URL=http://<IP du Mac>:4000 npx expo start --go --lan`, puis scanner le QR avec l'iPhone (même Wi-Fi).
+  Si Expo Go est connecté à un compte Expo, le Mac doit l'être aussi (`npx expo login`).
+- **Build de développement** : nécessaire pour tester les rappels (lot 6).
 
 - Simulateur iPhone : installer Xcode (App Store), puis `npx expo run:ios`.
 - Android : Android Studio + un émulateur, puis `npx expo run:android`.

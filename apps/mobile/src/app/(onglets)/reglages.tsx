@@ -1,15 +1,17 @@
 import { LANGUES_MOBILE, messagesMobile } from '@pointage/shared';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar, Bandeau, Carte, Ecran, Groupe, Ligne, Pastille, Surtitre, Texte, Titre } from '../../components/ui';
 import { versionApp } from '../../lib/api';
 import { changerLangue } from '../../lib/i18n';
 import { positionActuelle } from '../../lib/position';
+import { notificationTest, permissionsRappels, rappelsDisponibles, surveiller, type PermissionsRappels } from '../../lib/rappels';
 import { useSession } from '../../lib/session';
 import { alpha, useTheme } from '../../lib/theme';
 
-/** Settings (SPEC §8.4): language, position test, contact, version, disconnect. */
+/** Settings (SPEC §8.4/8.5): language, position test, reminders, contact, version, disconnect. */
 export default function Reglages() {
   const { t, i18n } = useTranslation();
   const th = useTheme();
@@ -17,6 +19,28 @@ export default function Reglages() {
   const [test, setTest] = useState<{ texte: string; ok: boolean } | null>(null);
   const [enTest, setEnTest] = useState(false);
   const contact = s.parametres?.contact;
+  const [rappels, setRappels] = useState<PermissionsRappels | null>(null);
+  const [testNotif, setTestNotif] = useState<boolean | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!rappelsDisponibles) return;
+      void permissionsRappels(false).then(setRappels);
+      // Back from the phone's settings: show the new state.
+      const sub = AppState.addEventListener('change', (e) => {
+        if (e === 'active') void permissionsRappels(false).then(setRappels);
+      });
+      return () => sub.remove();
+    }, []),
+  );
+  const rappelsActifs = !!rappels?.notifications && !!rappels.positionToujours;
+
+  const activerRappels = async () => {
+    const p = await permissionsRappels(true);
+    setRappels(p);
+    if (p.notifications && p.positionToujours) void surveiller(s.chantiers, true);
+    // Refused for good: only the phone's settings can change it now.
+    else if (!p.peutDemander) void Linking.openSettings();
+  };
 
   const deconnecter = () => {
     const texte = s.file.nombre > 0 ? `${t('reglages.pointagesEnAttente', { n: s.file.nombre })}\n\n${t('reglages.deconnecterConfirmer')}` : t('reglages.deconnecterConfirmer');
@@ -86,6 +110,23 @@ export default function Reglages() {
         />
       </Groupe>
       {test && <Bandeau texte={test.texte} ton={test.ok ? 'ok' : 'probleme'} icone={test.ok ? 'location' : 'alert-circle'} />}
+
+      {rappelsDisponibles && rappels && (
+        <Groupe titre={t('rappels.titre')}>
+          <Ligne
+            titre={t(rappelsActifs ? 'rappels.actifs' : 'rappels.inactifs')}
+            sousTitre={rappelsActifs ? t('rappels.actifsAide') : t('rappels.inactifsAide')}
+            gauche={<Pastille nom={rappelsActifs ? 'notifications' : 'notifications-off'} ton={rappelsActifs ? 'ok' : 'attente'} />}
+            chevron={!rappelsActifs}
+            onPress={rappelsActifs ? undefined : () => void activerRappels()}
+          />
+          <Ligne titre={t('rappels.tester')} gauche={<Pastille nom="notifications-outline" />} chevron onPress={() => void notificationTest().then(setTestNotif)} />
+          {Platform.OS === 'android' && (
+            <Ligne titre={t('rappels.batterie')} sousTitre={t('rappels.batterieAide')} gauche={<Pastille nom="battery-charging" ton="attente" />} chevron onPress={() => void Linking.openSettings()} />
+          )}
+        </Groupe>
+      )}
+      {testNotif === false && <Bandeau texte={t('rappels.incomplet')} ton="attente" icone="notifications-off-outline" />}
 
       {(contact?.telephone || contact?.whatsapp) && (
         <Groupe titre={t('reglages.contact')}>

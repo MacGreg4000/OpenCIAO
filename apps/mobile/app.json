@@ -50,13 +50,22 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Ta position est lue uniquement au moment où tu pointes, pour vérifier que tu es sur le chantier (obligation ONSS)."
+          "locationWhenInUsePermission": "Ta position est lue uniquement au moment où tu pointes, pour vérifier que tu es sur le chantier (obligation ONSS).",
+          "locationAlwaysAndWhenInUsePermission": "« Toujours » permet au téléphone de te rappeler de pointer quand tu arrives sur un chantier ou le quittes. Ta position reste sur le téléphone : elle n'est envoyée qu'au moment où tu pointes.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isIosBackgroundLocationEnabled": false
         }
       ],
       [
         "expo-local-authentication",
         {
           "faceIDPermission": "Face ID confirme que c'est bien toi qui pointes."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1F6BFF"
         }
       ]
     ],

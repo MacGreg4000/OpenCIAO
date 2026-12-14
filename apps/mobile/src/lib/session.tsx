@@ -5,6 +5,7 @@ import type { ChantierMobile } from '../logic/zone';
 import { appel, ErreurApi, plateforme, serveur as serveurActuel, versionApp, type Etat, type Moi, type ParametresApp, type Profil } from './api';
 import { ecrireCache, lireCache, viderBase } from './db';
 import { ecouterFile, enAttente, envoyer } from './file';
+import { arreterRappels, majRappelSoir, surveiller } from './rappels';
 import { ecrire, ecrireJson, lire, lireJson, toutEffacer } from './stockage';
 
 /** configuration = activated but PIN / permissions not finished yet. */
@@ -78,6 +79,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await ecrireJson('parametres', { ...moi.parametres, versionMinimale: moi.versionMinimale });
       await ecrireCache('chantiers', ch.chantiers);
       await ecrireCache('etat', moi.etat);
+      // Reminders follow the fresh site list and IN / OUT state (no-op without the permissions).
+      void surveiller(ch.chantiers).catch((e: unknown) => console.warn("rappels: surveiller", e));
+      void majRappelSoir(moi.parametres.heureRappelOut).catch(() => undefined);
     } catch (e) {
       if (e instanceof ErreurApi && e.status === 401) revoquer();
       else if (e instanceof ErreurApi && e.status === null) setEnLigne(false);
@@ -159,6 +163,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const terminerActivation = useCallback(() => setPhase('pret'), []);
 
   const deconnecter = useCallback(async () => {
+    await arreterRappels().catch(() => undefined);
     await toutEffacer();
     await viderBase();
     setProfil(null);

@@ -29,7 +29,7 @@ presencesRouter.get('/', async (req, res) => {
   });
   // Last event per worker; IN = present on that site.
   const vus = new Set<string>();
-  const parChantier = new Map<string, { id: string; nom: string; presents: unknown[] }>();
+  const parChantier = new Map<string, { id: string; nom: string; presents: Record<string, unknown>[] }>();
   for (const p of recents) {
     if (vus.has(p.intervenantId)) continue;
     vus.add(p.intervenantId);
@@ -42,10 +42,13 @@ presencesRouter.get('/', async (req, res) => {
       employeur: p.intervenant.employeur.raisonSociale,
       depuis: iso(p.horodatage),
       statut: p.statut,
+      // Where the IN was clocked (the only position the app ever sends).
+      latitude: p.latitude,
+      longitude: p.longitude,
     });
     parChantier.set(p.chantierId, entree);
   }
-  const [pointagesDuJour, anomalies] = await Promise.all([
+  const [pointagesDuJour, anomalies, sites] = await Promise.all([
     prisma.pointage.count({ where: { organisationId, horodatage: { gte: debutJourBruxelles(now) } } }),
     prisma.pointage.count({
       where: {
@@ -54,11 +57,25 @@ presencesRouter.get('/', async (req, res) => {
         OR: [{ statut: { in: ['ERREUR_DEFINITIVE', 'HORS_DELAI'] } }, { onssValidite: 'FAILED' }],
       },
     }),
+    // Every located active site, for the map (also those with nobody on them).
+    prisma.chantier.findMany({
+      where: { organisationId, actif: true, statut: { not: 'TERMINE' }, geoLatitude: { not: null }, geoLongitude: { not: null } },
+      select: { id: true, nom: true, geoLatitude: true, geoLongitude: true, geoRayonMetres: true },
+      orderBy: { nom: 'asc' },
+    }),
   ]);
   const chantiers = [...parChantier.values()].sort((a, b) => a.nom.localeCompare(b.nom));
   res.json({
     maj: now.toISOString(),
     compteurs: { presents: chantiers.reduce((n, c) => n + c.presents.length, 0), pointagesDuJour, anomalies },
     chantiers,
+    carte: sites.map((s) => ({
+      id: s.id,
+      nom: s.nom,
+      latitude: s.geoLatitude,
+      longitude: s.geoLongitude,
+      rayonMetres: s.geoRayonMetres,
+      presents: parChantier.get(s.id)?.presents.length ?? 0,
+    })),
   });
 });

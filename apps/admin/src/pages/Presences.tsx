@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Badge, Carte, Chargement, Erreur, Page, useApi, Vide } from '../components/ui';
+import { CartePresences } from '../components/CartePresences';
+import { Badge, Carte, Chargement, Erreur, Page, Tableau, useApi, Vide } from '../components/ui';
 import { api, type Presences as P } from '../lib/api';
 import { depuis, heure } from '../lib/format';
 import { STATUTS_POINTAGE } from '../lib/libelles';
@@ -10,6 +11,15 @@ const RAFRAICHISSEMENT_MS = 30_000;
 export function Presences() {
   const { data, erreur, recharger } = useApi(() => api<P>('/presences'));
   const [, setTick] = useState(0);
+  const [selection, setSelection] = useState<string | null>(null);
+  const lignes = useMemo(
+    () =>
+      (data?.chantiers ?? [])
+        .filter((c) => !selection || c.id === selection)
+        .flatMap((c) => c.presents.map((p) => ({ ...p, chantierId: c.id, chantier: c.nom })))
+        .sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`)),
+    [data, selection],
+  );
   useEffect(() => {
     const id = setInterval(() => {
       void recharger();
@@ -30,34 +40,43 @@ export function Presences() {
             <Compteur libelle="Pointages aujourd’hui" valeur={data.compteurs.pointagesDuJour} />
             <Compteur libelle="Anomalies (7 jours)" valeur={data.compteurs.anomalies} ton={data.compteurs.anomalies ? 'probleme' : undefined} lien="/anomalies" />
           </div>
-          {data.chantiers.length === 0 ? (
-            <Carte>
-              <Vide>Personne n’est pointé sur un chantier en ce moment.</Vide>
-            </Carte>
-          ) : (
-            <div className="grid gap-3 lg:grid-cols-2">
-              {data.chantiers.map((c) => (
-                <Carte key={c.id} titre={<Link to={`/chantiers/${c.id}`} className="hover:underline">{c.nom}</Link>} actions={<Badge ton="ok">{c.presents.length} présent{c.presents.length > 1 ? 's' : ''}</Badge>}>
-                  <ul className="divide-y divide-gray-100 dark:divide-gray-800">
-                    {c.presents.map((p) => (
-                      <li key={p.intervenantId} className="flex items-center justify-between gap-3 py-2 text-[13px]">
-                        <div className="min-w-0">
-                          <Link to={`/intervenants/${p.intervenantId}`} className="font-semibold hover:underline">
-                            {p.prenom} {p.nom}
-                          </Link>
-                          <p className="truncate text-gray-500">{p.employeur}</p>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <p className="font-semibold tabular-nums">depuis {heure(p.depuis)}</p>
-                          <p className="text-[11px] text-gray-500">{depuis(p.depuis)} · <Badge ton={STATUTS_POINTAGE[p.statut]?.ton}>{STATUTS_POINTAGE[p.statut]?.libelle ?? p.statut}</Badge></p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </Carte>
-              ))}
-            </div>
-          )}
+          <Carte
+            titre="Carte des chantiers"
+            actions={<span className="text-[12px] text-gray-500">Point bleu : endroit du pointage IN · cliquer un chantier filtre la liste</span>}
+          >
+            {data.carte.length === 0 ? (
+              <Vide>Aucun chantier actif n’a de zone GPS. Place-la sur la fiche du chantier.</Vide>
+            ) : (
+              <CartePresences data={data} selection={selection} onSelection={setSelection} />
+            )}
+          </Carte>
+          <Carte
+            titre={selection ? `Pointés sur ${data.carte.find((c) => c.id === selection)?.nom ?? 'ce chantier'}` : 'Personnes pointées'}
+            actions={selection && <button className="ob-btn" onClick={() => setSelection(null)}>Tout afficher</button>}
+          >
+            {lignes.length === 0 ? (
+              <Vide>{selection ? 'Personne n’est pointé sur ce chantier.' : 'Personne n’est pointé sur un chantier en ce moment.'}</Vide>
+            ) : (
+              <Tableau entetes={['Nom', 'Société', 'Chantier', 'Depuis', 'Durée', 'ONSS']}>
+                {lignes.map((p) => (
+                  <tr key={p.intervenantId}>
+                    <td>
+                      <Link to={`/intervenants/${p.intervenantId}`} className="font-semibold hover:underline">
+                        {p.nom} {p.prenom}
+                      </Link>
+                    </td>
+                    <td>{p.employeur}</td>
+                    <td>
+                      <Link to={`/chantiers/${p.chantierId}`} className="hover:underline">{p.chantier}</Link>
+                    </td>
+                    <td className="tabular-nums">{heure(p.depuis)}</td>
+                    <td className="tabular-nums text-gray-500">{depuis(p.depuis)}</td>
+                    <td><Badge ton={STATUTS_POINTAGE[p.statut]?.ton}>{STATUTS_POINTAGE[p.statut]?.libelle ?? p.statut}</Badge></td>
+                  </tr>
+                ))}
+              </Tableau>
+            )}
+          </Carte>
         </>
       )}
     </Page>

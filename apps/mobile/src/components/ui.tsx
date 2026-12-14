@@ -409,7 +409,7 @@ export function Groupe({ children, titre }: { children: ReactNode; titre?: strin
 }
 
 /** Activation progress: one segment per step. */
-export function Progression({ etape, total = 6 }: { etape: number; total?: number }) {
+export function Progression({ etape, total = 7 }: { etape: number; total?: number }) {
   const t = useTheme();
   return (
     <View style={styles.progression} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: etape }}>

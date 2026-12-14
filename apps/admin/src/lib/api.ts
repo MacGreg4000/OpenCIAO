@@ -125,7 +125,13 @@ export interface Autorisation {
 export interface Presences {
   maj: string;
   compteurs: { presents: number; pointagesDuJour: number; anomalies: number };
-  chantiers: { id: string; nom: string; presents: { intervenantId: string; nom: string; prenom: string; employeur: string; depuis: string; statut: string }[] }[];
+  chantiers: {
+    id: string;
+    nom: string;
+    presents: { intervenantId: string; nom: string; prenom: string; employeur: string; depuis: string; statut: string; latitude: number; longitude: number }[];
+  }[];
+  /** Located active sites, with how many people are IN on each. */
+  carte: { id: string; nom: string; latitude: number; longitude: number; rayonMetres: number; presents: number }[];
 }
 
 export interface QrActivation {

@@ -49,6 +49,8 @@ export const REGLES = {
   ecartHorlogeMaxMs: 2 * 60 * 1000,
   /** Window for "OUT without IN" check. */
   fenetreSequenceMs: 24 * 60 * 60 * 1000,
+  /** An IN still open after this raises an alert for the admins (SPEC §8.4). */
+  alerteInOuvertMs: 14 * 60 * 60 * 1000,
   /** Activation codes validity. */
   dureeCodeActivationMs: 72 * 60 * 60 * 1000,
   longueurCodeActivation: 8,

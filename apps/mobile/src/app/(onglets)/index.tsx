@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import { useIdentification } from '../../components/Identification';
 import { Avatar, Bandeau, Bouton, Carte, Ecran, Groupe, Icone, Ligne, Pastille, Puce, Surtitre, Texte, Titre, Verre } from '../../components/ui';
 import { evenementLocal, evenementServeur, pointer } from '../../lib/pointer';
 import { PositionIndisponible, positionActuelle } from '../../lib/position';
+import { apresPointageRappels } from '../../lib/rappels';
 import { useSession } from '../../lib/session';
 import { alpha, useTheme } from '../../lib/theme';
 import { attenteTropLongue } from '../../logic/envoi';
@@ -46,7 +47,19 @@ export default function Pointer() {
   const etat = useMemo(() => etatCourant([evenementServeur(s.etatServeur), local], maintenant), [s.etatServeur, local, maintenant]);
   const type = etat.pointeIn ? 'OUT' : 'IN';
 
-  const lancer = async () => {
+  // A reminder was tapped: open the confirmation right away (it never clocks on its own).
+  const { rappel, n } = useLocalSearchParams<{ rappel?: string; n?: string }>();
+  const rappelTraite = useRef<string | null>(null);
+  useEffect(() => {
+    const cle = `${rappel}:${n}`;
+    if (!rappel || rappelTraite.current === cle || etape !== 'repos') return;
+    rappelTraite.current = cle;
+    router.setParams({ rappel: undefined });
+    // Already done meanwhile (e.g. clocked from the app): nothing to confirm.
+    if (rappel === type) void lancer('NOTIFICATION');
+  }, [rappel, n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const lancer = async (source: 'MANUEL' | 'NOTIFICATION' = 'MANUEL') => {
     setMessage(null);
     if (!(await identifier())) return;
     setEtape('position');
@@ -71,7 +84,8 @@ export default function Pointer() {
       setChoix(null);
       if (!chantier) return;
       setEtape('envoi');
-      const { issue } = await pointer(type, chantier, position, horodatage);
+      const { issue } = await pointer(type, chantier, position, horodatage, source);
+      if (issue.etat !== 'REFUSE') void apresPointageRappels(s.parametres?.heureRappelOut).catch(() => undefined);
       if (issue.etat === 'REFUSE') {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         const cle = `pointage.erreurs.${issue.code}`;

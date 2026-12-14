@@ -27,7 +27,13 @@ const ATTENTE_ENVOI_MS = 6_000;
  * Writes the clock event to the queue first (the real time is kept even offline),
  * then tries to send it for a few seconds to show the result right away.
  */
-export async function pointer(type: 'IN' | 'OUT', chantier: { id: string; nom: string }, p: Position, horodatage: Date): Promise<{ idLocal: string; issue: Issue }> {
+export async function pointer(
+  type: 'IN' | 'OUT',
+  chantier: { id: string; nom: string },
+  p: Position,
+  horodatage: Date,
+  source: 'MANUEL' | 'NOTIFICATION' = 'MANUEL',
+): Promise<{ idLocal: string; issue: Issue }> {
   const idLocal = Crypto.randomUUID();
   await ajouter(
     {
@@ -38,7 +44,7 @@ export async function pointer(type: 'IN' | 'OUT', chantier: { id: string; nom: s
       latitude: p.latitude,
       longitude: p.longitude,
       precision: p.precision,
-      source: 'MANUEL',
+      source,
       positionSimulee: p.simulee,
     },
     chantier.nom,

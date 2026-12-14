@@ -79,3 +79,59 @@ test('verdict de pointage', () => {
   assert.deepEqual(verdictPointage(out, [], ici), { ok: false, raison: 'AUCUN_CHANTIER' });
   assert.equal(formatDistance(1520), '1,5 km');
 });
+
+test('rappels : entrée sans IN, une série de 5 notifications sur 1 h, sans redémarrage', async () => {
+  const r = await import('../src/logic/rappels.ts');
+  const ch = { id: 'c1', nom: 'Atrium' };
+  const t0 = 1_000_000;
+  const d = r.surEntree(r.ETAT_VIDE, ch, { pointeIn: false }, t0);
+  assert.equal(d.programmer.length, r.NOMBRE_RAPPELS + 1);
+  assert.deepEqual(d.programmer.map((n) => (n.quand - t0) / 60_000), [0, 15, 30, 45, 60]);
+  assert.ok(d.programmer.every((n) => n.sens === 'IN' && n.chantierNom === 'Atrium'));
+  // Zone edge flapping: a new entry 10 min later does not restart the series.
+  assert.equal(r.surEntree(d.etat, ch, { pointeIn: false }, t0 + 10 * 60_000).programmer.length, 0);
+  // Once the series is over (no clock-in after 1 h), a later visit starts a new one.
+  assert.equal(r.surEntree(d.etat, ch, { pointeIn: false }, t0 + r.DUREE_SERIE_MS + 1).programmer.length, 5);
+  // Leaving without clocking in cancels the reminders.
+  const s = r.surSortie(d.etat, ch, { pointeIn: false }, t0 + 5 * 60_000);
+  assert.deepEqual(s.annuler, r.idsSerie('IN', 'c1'));
+  assert.equal(s.programmer.length, 0);
+  assert.equal(s.etat.series.length, 0);
+});
+
+test('rappels : sortie alors qu’IN, après 3 min, annulée au retour ou au pointage', async () => {
+  const r = await import('../src/logic/rappels.ts');
+  const ch = { id: 'c1', nom: 'Atrium' };
+  const pointe = { pointeIn: true as const, chantierId: 'c1', chantierNom: 'Atrium', depuis: '2026-12-12T07:00:00Z' };
+  const t0 = 2_000_000;
+  const s = r.surSortie(r.ETAT_VIDE, ch, pointe, t0);
+  assert.deepEqual(s.programmer.map((n) => (n.quand - t0) / 60_000), [3, 18, 33, 48, 63]);
+  assert.ok(s.programmer.every((n) => n.sens === 'OUT'));
+  // Back on site: reminders cancelled.
+  const retour = r.surEntree(s.etat, ch, pointe, t0 + 2 * 60_000);
+  assert.deepEqual(retour.annuler, r.idsSerie('OUT', 'c1'));
+  assert.equal(retour.programmer.length, 0);
+  // Clocked out: everything cancelled.
+  assert.deepEqual(r.apresPointage(s.etat, t0 + 60_000).annuler, r.idsSerie('OUT', 'c1'));
+  // IN on another site: leaving this one is not a forgotten OUT.
+  assert.equal(r.surSortie(r.ETAT_VIDE, { id: 'c2', nom: 'B' }, pointe, t0).programmer.length, 0);
+  // Already IN: entering a site asks nothing.
+  assert.equal(r.surEntree(r.ETAT_VIDE, { id: 'c2', nom: 'B' }, pointe, t0).programmer.length, 0);
+});
+
+test('rappels : 17:30 si IN, zones surveillées', async () => {
+  const r = await import('../src/logic/rappels.ts');
+  const pointe = { pointeIn: true as const, chantierId: 'c1', chantierNom: 'A', depuis: '' };
+  const matin = new Date(2026, 11, 12, 8, 0);
+  assert.equal(r.rappelSoir(pointe, '17:30', matin), new Date(2026, 11, 12, 17, 30).getTime());
+  assert.equal(r.rappelSoir(pointe, '17:30', new Date(2026, 11, 12, 18, 0)), null);
+  assert.equal(r.rappelSoir({ pointeIn: false }, '17:30', matin), null);
+  const site = (i: number) => ({ id: `c${i}`, nom: `C${i}`, adresse: null, lat: 50 + i / 100, lng: 4, rayon: 50 });
+  const peu = r.zonesASurveiller([site(1), site(2)], null);
+  assert.equal(peu.length, 2);
+  assert.equal(peu[0]!.radius, r.RAYON_ZONE_MIN_METRES);
+  const beaucoup = r.zonesASurveiller(Array.from({ length: 30 }, (_, i) => site(i)), { latitude: 50.2, longitude: 4 });
+  assert.equal(beaucoup.length, r.ZONES_MAX + 1);
+  assert.equal(beaucoup[0]!.identifier, 'c20');
+  assert.equal(beaucoup.at(-1)!.identifier, r.ID_RECALCUL);
+});

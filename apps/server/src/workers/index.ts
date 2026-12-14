@@ -1,6 +1,7 @@
 import { config } from '../lib/config.js';
 import { logger } from '../lib/logger.js';
 import { prisma } from '../lib/prisma.js';
+import { alerterInOuverts } from '../services/alertes.js';
 import { envoyerLotOnss } from '../onss/envoi.js';
 import { onssConfigured } from '../onss/registry.js';
 import { rafraichirRemarquesOnss, suivreValiditeOnss } from '../onss/suivi.js';
@@ -11,7 +12,7 @@ import { OpenbtpIndisponible, rattraper, resynchroniserTout } from '../sync/pull
 /**
  * In-process workers (single server instance). Every 5 s: send pending clock events,
  * follow ONSS validity, push the OpenBTP outbox. Every 5 min: OpenBTP catch-up.
- * Every night: full OpenBTP resync. Every 24 h: refresh ONSS remark labels.
+ * Every night: full OpenBTP resync. Every 24 h: refresh ONSS remark labels. Every 5 min: admin alerts.
  */
 const TICK_MS = 5_000;
 const REFDATA_MS = 24 * 3_600_000;
@@ -70,6 +71,16 @@ export async function tickSynchro(now = new Date()) {
   }
 }
 
+const ALERTES_MS = 5 * 60_000;
+let dernieresAlertes = 0;
+
+/** Admin alerts (IN open > 14 h), every 5 min. */
+export async function tickAlertes(now = new Date()) {
+  if (now.getTime() - dernieresAlertes < ALERTES_MS) return;
+  dernieresAlertes = now.getTime();
+  await alerterInOuverts(now);
+}
+
 export function startWorkers() {
   if (!config.WORKERS_ENABLED || timer) return;
   timer = setInterval(() => {
@@ -78,6 +89,7 @@ export function startWorkers() {
     Promise.allSettled([
       tickOnss().catch((e) => logger.error({ err: (e as Error).message }, 'ONSS tick failed')),
       tickSynchro().catch((e) => logger.error({ err: (e as Error).message }, 'Sync tick failed')),
+      tickAlertes().catch((e) => logger.error({ err: (e as Error).message }, 'Alerts tick failed')),
     ])
       .finally(() => {
         running = false;

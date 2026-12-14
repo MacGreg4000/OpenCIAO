@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../src/lib/prisma.js';
 import { debutJourBruxelles } from '../src/routes/admin/presences.js';
+import { ACTION_IN_OUVERT, alerterInOuverts } from '../src/services/alertes.js';
 import { lireCsv } from '../src/services/importIntervenants.js';
 import { configurerConnecteur } from '../src/sync/connecteur.js';
 import { activate, adminAgent, api, createChantier, createFixture, createOrganisation, pointageBody, resetDb, testNiss } from './helpers.js';
@@ -172,6 +173,31 @@ describe('chantiers', () => {
   });
 });
 
+describe('alerte IN ouvert > 14 h', () => {
+  const heures = (h: number) => new Date(Date.now() + h * 3_600_000);
+
+  it('raises one alert for a forgotten OUT, never touches the clock event', async () => {
+    const { org, intervenant, chantier } = await createFixture();
+    const jeton = await activate(intervenant.id);
+    await api().post('/api/mobile/pointages').set('Authorization', `Bearer ${jeton}`).send(pointageBody(chantier.id)).expect(201);
+    const avant = await prisma.pointage.findFirstOrThrow({ where: { intervenantId: intervenant.id } });
+    expect(await alerterInOuverts(heures(13))).toBe(0);
+    expect(await alerterInOuverts(heures(15))).toBe(1);
+    expect(await alerterInOuverts(heures(16))).toBe(0); // once only
+    const j = await prisma.journal.findFirstOrThrow({ where: { organisationId: org.id, action: ACTION_IN_OUVERT } });
+    expect(j).toMatchObject({ alerte: true, cible: avant.id, details: expect.objectContaining({ intervenant: 'Ion Popescu', chantier: chantier.nom }) });
+    expect(await prisma.pointage.findUniqueOrThrow({ where: { id: avant.id } })).toEqual(avant);
+  });
+
+  it('no alert once the OUT is in', async () => {
+    const { intervenant, chantier } = await createFixture();
+    const jeton = await activate(intervenant.id);
+    await api().post('/api/mobile/pointages').set('Authorization', `Bearer ${jeton}`).send(pointageBody(chantier.id)).expect(201);
+    await api().post('/api/mobile/pointages').set('Authorization', `Bearer ${jeton}`).send(pointageBody(chantier.id, { type: 'OUT' })).expect(201);
+    expect(await alerterInOuverts(heures(15))).toBe(0);
+  });
+});
+
 describe('présences', () => {
   it('lists who is IN per site with counters', async () => {
     const { org, intervenant, chantier } = await createFixture();
@@ -181,8 +207,13 @@ describe('présences', () => {
     const r = await admin.get('/api/admin/presences').expect(200);
     expect(r.body.compteurs).toMatchObject({ presents: 1, pointagesDuJour: 1 });
     expect(r.body.chantiers[0]).toMatchObject({ id: chantier.id, presents: [{ nom: 'Popescu', employeur: 'XYZ SRL' }] });
+    expect(typeof r.body.chantiers[0].presents[0].latitude).toBe('number');
+    expect(r.body.carte).toEqual([expect.objectContaining({ id: chantier.id, presents: 1, rayonMetres: chantier.geoRayonMetres })]);
     await api().post('/api/mobile/pointages').set('Authorization', `Bearer ${jeton}`).send(pointageBody(chantier.id, { type: 'OUT' })).expect(201);
-    expect((await admin.get('/api/admin/presences').expect(200)).body.compteurs.presents).toBe(0);
+    const apres = (await admin.get('/api/admin/presences').expect(200)).body;
+    expect(apres.compteurs.presents).toBe(0);
+    // The site stays on the map, grey, with nobody on it.
+    expect(apres.carte).toEqual([expect.objectContaining({ id: chantier.id, presents: 0 })]);
   });
 
   it('day starts at midnight Brussels time', () => {

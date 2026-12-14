@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nextProvider } from 'react-i18next';
 import { i18n, initI18n } from '../lib/i18n';
+import '../lib/rappels'; // defines the geofencing task (iOS may start the app for it)
 import { SessionProvider } from '../lib/session';
 import { useTheme } from '../lib/theme';
 

@@ -17,14 +17,14 @@ export default function Position() {
             titre={t('activation.positionAutoriser')}
             icone="location"
             onPress={async () => {
-              if (await permissionPosition(true)) router.replace('/activation/pret');
+              if (await permissionPosition(true)) router.replace('/activation/rappels');
               else setRefusee(true);
             }}
           />
           {refusee && (
             <>
               <Bouton variante="secondaire" icone="settings" titre={t('activation.ouvrirReglages')} onPress={() => void Linking.openSettings()} />
-              <Bouton variante="discret" titre={t('commun.continuer')} onPress={() => router.replace('/activation/pret')} />
+              <Bouton variante="discret" titre={t('commun.continuer')} onPress={() => router.replace('/activation/rappels')} />
             </>
           )}
         </>

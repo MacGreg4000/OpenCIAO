@@ -1,9 +1,11 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, router, Tabs } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 import { BarreOnglets } from '../../components/BarreOnglets';
 import { Fond } from '../../components/ui';
 import { versionApp } from '../../lib/api';
+import { ecouterOuvertureRappel } from '../../lib/rappels';
 import { useSession } from '../../lib/session';
 import { useTheme } from '../../lib/theme';
 import { versionInferieure } from '../../logic/version';
@@ -12,6 +14,11 @@ export default function Onglets() {
   const { t } = useTranslation();
   const th = useTheme();
   const s = useSession();
+  const pret = s.phase === 'pret';
+  useEffect(() => {
+    if (!pret) return;
+    return ecouterOuvertureRappel((d) => router.navigate({ pathname: '/', params: { rappel: d.rappel, n: String(Date.now()) } }));
+  }, [pret]);
   // Entry gate: "/" is this group; every other state has its own screen.
   if (s.phase === 'chargement')
     return (
