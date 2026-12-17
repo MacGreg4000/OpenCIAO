@@ -26,9 +26,11 @@ Sur le NAS ou sur un poste de confiance :
 mkdir -p docker/secrets/onss && cd docker/secrets/onss
 openssl req -x509 -newkey rsa:2048 -sha256 -days 730 -nodes \
   -keyout secotech-ciao.pem -out secotech-ciao.crt \
-  -subj "/CN=Pointage Secotech/O=Secotech SRL/C=BE"
+  -subj "/CN=Pointage Secotech/O=Secotech SRL/C=BE" \
+  -addext "keyUsage=critical,digitalSignature" -addext "basicConstraints=critical,CA:FALSE"
 chmod 600 secotech-ciao.pem
 ```
+- Chaman exige : RSA 2048 (ou plus), SHA-256 et l'usage « Digital Signature ». Un certificat auto-signé est accepté.
 - `secotech-ciao.crt` est le certificat **public** : c'est lui qu'on charge dans Chaman (étape 1.3).
 - `secotech-ciao.pem` est la clé **privée**. Elle ne quitte jamais le serveur : ni dans git, ni dans la base, ni par email.
 - Pour le développement local, mettre les fichiers dans `apps/server/secrets/onss/` (dossier exclu de git).
@@ -54,6 +56,8 @@ La date d'expiration du certificat est enregistrée. Une alerte apparaît à J-3
    ```bash
    npm run onss:test -w @pointage/server
    ```
+   Arrêter d'abord le serveur s'il tourne : ses workers envoient eux-mêmes toutes les 5 s, et les deux enverraient le même pointage (remarque CAW_14 « doublon »).
+   Le pointage doit avoir moins de 10 min : au-delà, l'ONSS le refuse (`registration-date.time-limit-exceeded`).
    Le script affiche l'id ONSS, la validité (`PENDING` → `VALIDATED` / `FAILED`) et les remarques traduites. Avec des données de démo, des remarques sont attendues (NISS inconnu, Catena de test…). Ce qui compte, c'est que l'ONSS **accepte** l'enregistrement et renvoie un id.
 
 En fonctionnement normal, les workers du serveur font tout cela automatiquement, toutes les 5 s.
@@ -71,6 +75,14 @@ En fonctionnement normal, les workers du serveur font tout cela automatiquement,
   - si toujours `PENDING` : toutes les 5 min pendant 1 h, puis à J+1 ;
   - si `FAILED` : un contrôle à J+1, J+7, J+30 et J+90 (12:00 UTC, après le batch de nuit de l'ONSS).
 - **Libellés officiels** des remarques (`/refData/remarks`) : rafraîchis chaque jour. Les explications et actions conseillées en français sont dans `apps/server/src/onss/remarques.ts`.
+
+## Premier test réel (17/12/2026, Simulation)
+- Compte Chaman `<client-id-chaman>`, certificat auto-signé RSA 2048 : jeton OAuth obtenu.
+- `/refData/remarks` : 34 codes chargés.
+- Une référence Catena inventée (`TESTCATENA001`) est **refusée** à l'envoi (`contractual-relationship-reference`) : l'ONSS vérifie la référence, pas seulement son format.
+- Avec la référence d'exemple du manuel (`1Y1003SQ5VSSZ`) : enregistrement **créé** (id 812446), puis validité `FAILED` avec les remarques attendues pour des données de test : CAW_1 (pas de Dimona pour ce NISS), CAW_10 (déclaration Catena inexistante), CAW_14 (doublon, envoi en double script + serveur).
+- Avec un vrai ouvrier interne (Dimona en cours) et une vraie référence Catena de Secotech (`1Y1-003SQ5V-SS-Z`) : enregistrement créé (id 811648), validité `FAILED` avec **CAW_10 seulement** (« DDT inconnu »). Le NISS, la Dimona et le lien avec Secotech sont donc reconnus.
+- À éclaircir : la Simulation connaît-elle les déclarations Catena réelles ? Revoir la validité à J+1 (contrôle automatique), puis poser la question à l'ONSS si CAW_10 persiste.
 
 ## À confirmer lors du premier test réel
 - Le format exact de la réponse `registerInBulk` : l'OpenAPI indique `{ items: [...] }`, l'exemple du manuel montre un tableau nu. Le client accepte les deux.

@@ -1,7 +1,7 @@
 import type { MessagesMobile } from './fr.js';
 
 export const ro: MessagesMobile = {
-  langue: { nom: 'Română', drapeau: '🇷🇴' },
+  langue: { nom: 'Română' },
   commun: { continuer: 'Continuă', annuler: 'Anulează', reessayer: 'Încearcă din nou', ok: 'OK', oui: 'Da', non: 'Nu', retour: 'Înapoi', chargement: 'Se încarcă…' },
   activation: {
     choisirLangue: 'Alege limba',

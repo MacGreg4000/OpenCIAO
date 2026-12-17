@@ -105,10 +105,10 @@ export const intervenantsQuerySchema = z.object({
 
 // ---------- Chantiers ----------
 
+// Catena shows references with dashes ("1Y1-003SQ5V-SS-Z"): keep only the 13 characters.
 const referenceCatena = z
   .string()
-  .trim()
-  .toUpperCase()
+  .transform((v) => v.replace(/[\s-]/g, '').toUpperCase())
   .nullish()
   .transform((v) => (v ? v : null))
   .refine((v) => v === null || REGLES.regexReferenceCatena.test(v), 'Référence Catena : 13 caractères, chiffres ou lettres sauf I et O');

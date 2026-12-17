@@ -1,8 +1,8 @@
 import { LANGUES_MOBILE, messagesMobile } from '@pointage/shared';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
-import { Ecran, Groupe, Icone, Ligne, Medaillon, Progression, Titre } from '../../components/ui';
+import { View } from 'react-native';
+import { Ecran, Groupe, Icone, Ligne, Medaillon, PastilleLangue, Progression, Titre } from '../../components/ui';
 import { changerLangue } from '../../lib/i18n';
 import { useTheme } from '../../lib/theme';
 
@@ -22,7 +22,7 @@ export default function ChoixLangue() {
           <Ligne
             key={l}
             titre={messagesMobile[l].langue.nom}
-            gauche={<Text style={{ fontSize: 28, width: 40, textAlign: 'center' }}>{messagesMobile[l].langue.drapeau}</Text>}
+            gauche={<PastilleLangue code={l} />}
             droite={i18n.language === l ? <Icone nom="checkmark-circle" taille={24} couleur={th.accent} /> : undefined}
             chevron={i18n.language !== l}
             onPress={async () => {

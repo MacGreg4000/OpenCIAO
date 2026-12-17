@@ -1,7 +1,7 @@
 import type { MessagesMobile } from './fr.js';
 
 export const bg: MessagesMobile = {
-  langue: { nom: 'Български', drapeau: '🇧🇬' },
+  langue: { nom: 'Български' },
   commun: { continuer: 'Напред', annuler: 'Отказ', reessayer: 'Опитай пак', ok: 'OK', oui: 'Да', non: 'Не', retour: 'Назад', chargement: 'Зареждане…' },
   activation: {
     choisirLangue: 'Избери език',

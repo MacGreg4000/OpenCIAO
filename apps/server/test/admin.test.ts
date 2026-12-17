@@ -147,6 +147,9 @@ describe('chantiers', () => {
     const ev = await prisma.synchroEvenement.findFirstOrThrow({ where: { entite: 'chantier' } });
     expect(ev.payload).toMatchObject({ idOpenbtp: 'c1', referenceCatena: 'ABCDEFGHJK123' });
     expect((await admin.get(`/api/admin/chantiers/${c.id}/qr`).expect(200)).body.qrSvg).toContain('<svg');
+    // As shown by Catena, with dashes: stored without them.
+    const avecTirets = await admin.patch(`/api/admin/chantiers/${c.id}`).send({ referenceCatena: '1y1-003SQ5V-SS-Z' }).expect(200);
+    expect(avecTirets.body.referenceCatena).toBe('1Y1003SQ5VSSZ');
   });
 
   it('saving the Pointage tab of a manual site keeps its status and info', async () => {

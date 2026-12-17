@@ -349,6 +349,16 @@ export function Pastille({ nom, ton = 'accent', taille = 40 }: { nom: NomIcone; 
   );
 }
 
+/** Same tile with a language code (FR, NL…) instead of an icon: no flag emojis. */
+export function PastilleLangue({ code, taille = 40 }: { code: string; taille?: number }) {
+  const t = useTheme();
+  return (
+    <View style={{ width: taille, height: taille, borderRadius: taille * 0.3, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(t.accent, t.sombre ? 0.22 : 0.12) }}>
+      <Text style={{ color: t.accent, fontSize: taille * 0.36, fontWeight: '800', letterSpacing: 0.5 }}>{code.toUpperCase()}</Text>
+    </View>
+  );
+}
+
 /** One row of a grouped list. */
 export function Ligne({
   titre,

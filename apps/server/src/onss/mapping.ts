@@ -39,7 +39,7 @@ export function employerFor(employeur: Employeur, organisation: Organisation): O
 }
 
 export function toPresenceRegistration(p: PointageAEnvoyer, organisation: Organisation): OnssPresenceRegistrationInput {
-  const catena = p.chantier.referenceCatena?.trim().toUpperCase() ?? '';
+  const catena = p.chantier.referenceCatena?.replace(/[\s-]/g, '').toUpperCase() ?? '';
   if (!REGLES.regexReferenceCatena.test(catena)) {
     throw new MappingError('REFERENCE_CATENA_INVALIDE', 'Référence Catena manquante ou invalide');
   }
