@@ -28,6 +28,13 @@ const envSchema = z.object({
   ONSS_SCOPE: z.string().optional(),
   /** Directory holding the PEM private keys of the Chaman certificates (mounted secret, never in git). */
   ONSS_KEYS_DIR: z.string().default('./secrets/onss'),
+  // ---- App links: https://<public host>/activer/CODE opens the mobile app ----
+  /** Apple Developer Team ID (10 characters), for /.well-known/apple-app-site-association. */
+  APPLE_TEAM_ID: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^[A-Z0-9]{10}$/).optional()),
+  /** SHA-256 fingerprints of the Android signing certificate (Play Console > App signing), comma-separated. */
+  ANDROID_CERT_SHA256: z.string().optional(),
+  /** Bundle id / package name of the mobile app (same on iOS and Android). */
+  MOBILE_APP_ID: z.string().default('be.secotech.pointage'),
   /** Background workers (ONSS sending / validity follow-up). Off in tests. */
   WORKERS_ENABLED: z
     .enum(['true', 'false'])

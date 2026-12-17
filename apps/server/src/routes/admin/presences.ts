@@ -50,13 +50,8 @@ presencesRouter.get('/', async (req, res) => {
   }
   const [pointagesDuJour, anomalies, sites] = await Promise.all([
     prisma.pointage.count({ where: { organisationId, horodatage: { gte: debutJourBruxelles(now) } } }),
-    prisma.pointage.count({
-      where: {
-        organisationId,
-        horodatage: { gte: new Date(now.getTime() - ANOMALIES_JOURS * 86_400_000) },
-        OR: [{ statut: { in: ['ERREUR_DEFINITIVE', 'HORS_DELAI'] } }, { onssValidite: 'FAILED' }],
-      },
-    }),
+    // Same list as the Anomalies screen: alerts not yet marked treated.
+    prisma.journal.count({ where: { organisationId, alerte: true, traiteLe: null, createdAt: { gte: new Date(now.getTime() - ANOMALIES_JOURS * 86_400_000) } } }),
     // Every located active site, for the map (also those with nobody on them).
     prisma.chantier.findMany({
       where: { organisationId, actif: true, statut: { not: 'TERMINE' }, geoLatitude: { not: null }, geoLongitude: { not: null } },

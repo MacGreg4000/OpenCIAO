@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Tu ubicación solo se lee cuando fichas, para comprobar que estás en la obra. Nunca se te sigue.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "El teléfono te avisa cuando llegas a una obra sin fichar IN, o cuando te vas sin fichar OUT. Elige «Siempre» para la ubicación. Se queda en tu teléfono: no se envía nada, salvo cuando fichas.",
+    "NSCameraUsageDescription": "La cámara solo se usa para escanear el código QR de activación y el de la obra.",
+    "NSFaceIDUsageDescription": "Face ID confirma que eres tú quien ficha."
+  }
+}

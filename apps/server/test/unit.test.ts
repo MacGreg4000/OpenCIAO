@@ -120,3 +120,24 @@ describe('verifierSequence', () => {
     expect(() => verifierSequence({ type: 'OUT', chantierId: 'c1', horodatage: t }, 'IN', 'c1', h(-5))).toThrow(/plus récent/);
   });
 });
+
+describe('app links (.well-known)', () => {
+  it('404 until configured, then serves the iOS and Android files', async () => {
+    const { default: request } = await import('supertest');
+    const { createApp } = await import('../src/app.js');
+    const { config } = await import('../src/lib/config.js');
+    const app = createApp();
+    await request(app).get('/.well-known/apple-app-site-association').expect(404);
+    await request(app).get('/.well-known/assetlinks.json').expect(404);
+    const avant = { team: config.APPLE_TEAM_ID, cert: config.ANDROID_CERT_SHA256 };
+    try {
+      Object.assign(config, { APPLE_TEAM_ID: 'ABCDE12345', ANDROID_CERT_SHA256: `${'AB:'.repeat(31)}CD, pas-une-empreinte` });
+      const ios = await request(app).get('/.well-known/apple-app-site-association').expect(200);
+      expect(ios.body.applinks.details[0].appIDs).toEqual(['ABCDE12345.be.secotech.pointage']);
+      const android = await request(app).get('/.well-known/assetlinks.json').expect(200);
+      expect(android.body[0].target.sha256_cert_fingerprints).toEqual([`${'AB:'.repeat(31)}CD`]);
+    } finally {
+      Object.assign(config, { APPLE_TEAM_ID: avant.team, ANDROID_CERT_SHA256: avant.cert });
+    }
+  });
+});

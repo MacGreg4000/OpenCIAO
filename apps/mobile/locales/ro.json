@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Locația ta este citită doar când te pontezi, ca să verificăm că ești pe șantier. Nu ești urmărit niciodată.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Telefonul te anunță când ajungi pe un șantier fără să pontezi IN sau când pleci fără să pontezi OUT. Alege „Întotdeauna” pentru locație. Rămâne pe telefonul tău: nu se trimite nimic, decât în momentul în care pontezi.",
+    "NSCameraUsageDescription": "Camera este folosită doar pentru a scana codul QR de activare și pe cel al șantierului.",
+    "NSFaceIDUsageDescription": "Face ID confirmă că tu ești cel care se pontează."
+  }
+}

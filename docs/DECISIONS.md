@@ -98,6 +98,15 @@ Détails et mise en place : `docs/SYNC_OPENBTP.md`.
 - **IN ouvert depuis plus de 14 h** : alerte au Journal (`pointage.in_ouvert_14h`, une seule fois par pointage), calculée par le serveur toutes les 5 min. Visible dans les anomalies au lot 7.
 - Le géorepérage ne marche ni dans Expo Go ni dans l'aperçu web (pas de tâche en arrière-plan) : l'étape et la section Réglages y sont masquées. Test sur un build de développement (simulateur ou téléphone).
 
+## Lot 7 : anomalies, exports, paramètres, journal
+- **Anomalies = les alertes du Journal** (`alerte = true`). Chaque type a une explication et une action conseillée en français (`ANOMALIES` dans `packages/shared/src/admin.ts`) ; les codes de remarque ONSS sont traduits (`onss/remarques.ts`). « Marquer traité » remplit `traiteLe`, `traitePar`, `commentaireTraitement` : les seuls champs du Journal modifiés après création, et l'action est elle-même journalisée.
+- **Limosa expirée ou expirant sous 15 jours** : liste calculée à part (c'est un état de l'intervenant, pas un événement).
+- **Refus de zone répétés** : chaque refus (hors zone, position simulée) est journalisé avec la distance seulement, jamais la position ; au 3e refus dans l'heure, une alerte (une par heure au plus).
+- Le compteur « anomalies » de l'écran Présences compte les alertes non traitées des 7 derniers jours.
+- **Registre des présences** (PDF A4 paysage + Excel) par chantier ou par employeur, sur des jours entiers à l'heure de Bruxelles. Une présence = un IN et l'OUT qui le suit sur le même chantier dans les 24 h ; elle compte pour le jour de l'IN. NISS masqué. Police DejaVu Sans embarquée (accents roumains, polonais…). Chaque export est journalisé.
+- **Utilisateurs** : création avec un mot de passe provisoire affiché une seule fois ; chacun change son mot de passe dans Paramètres. On ne peut ni changer son propre rôle ni se désactiver ; seul un super-admin touche aux super-admins. Un changement de rôle ou une désactivation ferme les sessions ouvertes.
+- Pas encore fait : envoi automatique hebdomadaire du récapitulatif aux sous-traitants par e-mail (optionnel dans la SPEC, il faut un serveur d'envoi). Le PDF par sous-traitant se télécharge à la main.
+
 ## Glossaire FR → EN (pour lire le code)
 | Prisma (FR) | Code (EN) |
 |---|---|
@@ -117,3 +126,25 @@ Détails et mise en place : `docs/SYNC_OPENBTP.md`.
 ## Points ouverts apparus au lot 1
 - OpenBTP contient déjà un « rappel Checkinatwork » (`OpenBTP/src/lib/checkin/`) : à rapprocher de Pointage au lot 3 / 7.
 - OpenBTP n'a ni webhook, ni outbox, ni `@updatedAt` sur `soustraitant` / `Ouvrier` / `User`, et les affectations de planning sont par sous-traitant (pas par ouvrier) : travail à prévoir dans OpenBTP au lot 3.
+
+## Liaison côté OpenBTP et préparation du lot 8 (14/12/2026)
+
+- **OpenBTP** (dépôt OpenBTP, branche `feat/pointage-sync`, rien de poussé) :
+  - aucune colonne ajoutée aux tables existantes, 6 tables `pointage_*` seulement ;
+  - les changements sont repérés par une extension Prisma et par un cycle d'une minute, puis envoyés par une file en base ;
+  - tout est coupé sans `POINTAGE_SYNC_ENABLED=1` ;
+  - mode d'emploi : `OpenBTP/docs/POINTAGE_SYNC.md`.
+- **Test de bout en bout** `apps/server/test/openbtp-e2e.test.ts` : il fait tourner un vrai Pointage avec un vrai OpenBTP sur une base jetable. Il est ignoré sauf si `OPENBTP_E2E_URL` est défini.
+- **Hébergement NAS** : voir `docs/DEPLOIEMENT.md`.
+  - `docker/generer-env.sh` crée les secrets.
+  - Le service `pointage-backup` fait le dump chiffré quotidien prévu au SPEC §5.
+  - Les fichiers `.well-known` des liens d'activation sont servis par le serveur, à partir de `APPLE_TEAM_ID` et `ANDROID_CERT_SHA256`.
+- **Publication** (`docs/PUBLICATION.md`) :
+  - iPhone en distribution App Store « non répertoriée », TestFlight pendant le pilote ;
+  - Android en test interne Play, puis en production.
+- **Fichiers ajoutés pour la publication :**
+  - textes des fenêtres d'autorisation iOS traduits dans les 10 langues : `apps/mobile/locales` ;
+  - politique de confidentialité : `apps/admin/public/confidentialite.html`, l'adresse de contact reste à compléter ;
+  - guide d'une page en 10 langues : `scripts/generer-guide.mts`, qui produit `guide.html`.
+- **Pauses** : le guide n'en parle pas tant que l'ONSS n'a pas tranché (SPEC §19, question 1).
+- **Durée de conservation** : le paramètre `conservationAnnees` existe, mais aucune purge automatique n'est faite. Elle reste à décider, car elle touche la règle « un pointage n'est jamais supprimé ».

@@ -12,3 +12,4 @@ apps/server/secrets/
 
 # Local Claude Code tooling
 .claude/
+docker/backups/

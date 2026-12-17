@@ -108,6 +108,27 @@ export function verifierSequence(
   }
 }
 
+const REFUS_FENETRE_MS = 60 * 60_000;
+const REFUS_SEUIL = 3;
+
+/**
+ * Location refusals are journaled; the 3rd within an hour raises one alert per hour
+ * (SPEC §12.5 "refus de zone répétés"). The distance is kept, never the position.
+ */
+async function noterRefus(ctx: PointageContext, motif: string, chantierId: string, now: Date, distanceMetres?: number) {
+  const base = { organisationId: ctx.organisationId, acteur: `appareil:${ctx.appareilId}`, cible: ctx.intervenantId };
+  await journaliser(prisma, { ...base, action: 'pointage.refuse', details: { motif, chantierId, ...(distanceMetres !== undefined ? { distanceMetres } : {}) } });
+  const depuis = new Date(now.getTime() - REFUS_FENETRE_MS);
+  const where = { organisationId: ctx.organisationId, cible: ctx.intervenantId, createdAt: { gte: depuis } };
+  const [refus, dejaAlerte] = await Promise.all([
+    prisma.journal.count({ where: { ...where, action: 'pointage.refuse' } }),
+    prisma.journal.count({ where: { ...where, action: 'pointage.refus_repetes' } }),
+  ]);
+  if (refus >= REFUS_SEUIL && dejaAlerte === 0) {
+    await journaliser(prisma, { ...base, action: 'pointage.refus_repetes', alerte: true, details: { refus, dernierMotif: motif, chantierId } });
+  }
+}
+
 export async function enregistrerPointage(ctx: PointageContext, input: PointageRequest, now = new Date()): Promise<PointageResult> {
   // 1. Idempotency: the same idLocal returns the stored event.
   const existant = await prisma.pointage.findUnique({ where: { idLocal: input.idLocal } });
@@ -115,6 +136,7 @@ export async function enregistrerPointage(ctx: PointageContext, input: PointageR
 
   // 2. Location checks.
   if (input.positionSimulee) {
+    await noterRefus(ctx, 'POSITION_SIMULEE', input.chantierId, now);
     throw new HttpError(422, 'POSITION_SIMULEE', 'Position simulée refusée.');
   }
   if (input.precision > PRECISION_MAX_METRES) {
@@ -125,6 +147,7 @@ export async function enregistrerPointage(ctx: PointageContext, input: PointageR
   const distance = distanceMetres(input.latitude, input.longitude, chantier.geoLatitude!, chantier.geoLongitude!);
   const tolerance = chantier.geoRayonMetres + input.precision + REGLES.margeZoneMetres;
   if (distance > tolerance) {
+    await noterRefus(ctx, 'HORS_ZONE', input.chantierId, now, Math.round(distance));
     throw new HttpError(422, 'HORS_ZONE', 'Tu dois être sur le chantier pour pointer.', {
       distanceMetres: Math.round(distance),
     });

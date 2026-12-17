@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Lokalizacja jest odczytywana tylko przy odbiciu, aby sprawdzić, że jesteś na budowie. Nigdy nie jesteś śledzony.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Telefon ostrzeże cię, gdy przyjdziesz na budowę bez odbicia IN albo wyjdziesz bez odbicia OUT. Wybierz „Zawsze” dla lokalizacji. Zostaje w twoim telefonie: nic nie jest wysyłane, poza chwilą odbicia.",
+    "NSCameraUsageDescription": "Aparat służy tylko do zeskanowania kodu QR aktywacji i kodu QR budowy.",
+    "NSFaceIDUsageDescription": "Face ID potwierdza, że to naprawdę Ty się odbijasz."
+  }
+}

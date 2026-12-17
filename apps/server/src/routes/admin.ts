@@ -1,4 +1,4 @@
-import { loginRequestSchema, totpVerifyRequestSchema } from '@pointage/shared';
+import { loginRequestSchema, motDePasseChangerSchema, totpVerifyRequestSchema } from '@pointage/shared';
 import { Router } from 'express';
 import { HttpError } from '../lib/errors.js';
 import { journaliser } from '../lib/journal.js';
@@ -10,9 +10,13 @@ import { adminSynchroRouter } from './adminSynchro.js';
 import { chantiersRouter } from './admin/chantiers.js';
 import { employeursRouter } from './admin/employeurs.js';
 import { intervenantsRouter } from './admin/intervenants.js';
+import { anomaliesRouter } from './admin/anomalies.js';
+import { exportsRouter } from './admin/exports.js';
+import { journalRouter } from './admin/journal.js';
+import { parametresRouter } from './admin/parametres.js';
 import { presencesRouter } from './admin/presences.js';
 import { loginLimiter, totpLimiter } from '../middleware/rateLimit.js';
-import { checkPassword, checkTotp, etapeApresMotDePasse, startTotpEnrolment } from '../services/adminAuth.js';
+import { checkPassword, checkTotp, etapeApresMotDePasse, hashPassword, startTotpEnrolment } from '../services/adminAuth.js';
 import {
   clearSessionCookie,
   createSession,
@@ -33,6 +37,10 @@ adminRouter.use('/employeurs', requireAdminSession, employeursRouter);
 adminRouter.use('/intervenants', requireAdminSession, intervenantsRouter);
 adminRouter.use('/chantiers', requireAdminSession, chantiersRouter);
 adminRouter.use('/presences', requireAdminSession, presencesRouter);
+adminRouter.use('/anomalies', requireAdminSession, anomaliesRouter);
+adminRouter.use('/journal', requireAdminSession, journalRouter);
+adminRouter.use('/exports', requireAdminSession, exportsRouter);
+adminRouter.use('/parametres', requireAdminSession, parametresRouter);
 
 auth.post('/login', loginLimiter, async (req, res) => {
   const { email, motDePasse } = loginRequestSchema.parse(req.body);
@@ -69,6 +77,19 @@ auth.post('/totp/verification', totpLimiter, requirePartialSession, async (req, 
     action: premiereActivation ? 'admin.totp_active' : 'admin.connexion',
   });
   res.json({ etape: 'OK' });
+});
+
+/** Change one's own password (after a one-time password, or any time). Other sessions end. */
+auth.post('/mot-de-passe', loginLimiter, requireAdminSession, async (req, res) => {
+  const { actuel, nouveau } = motDePasseChangerSchema.parse(req.body);
+  const { utilisateur, session } = req.admin!;
+  await checkPassword(utilisateur.email, actuel);
+  await prisma.$transaction(async (tx) => {
+    await tx.utilisateurAdmin.update({ where: { id: utilisateur.id }, data: { motDePasseHash: await hashPassword(nouveau) } });
+    await tx.session.deleteMany({ where: { utilisateurId: utilisateur.id, id: { not: session.id } } });
+    await journaliser(tx, { organisationId: utilisateur.organisationId, acteur: `admin:${utilisateur.id}`, action: 'admin.mot_de_passe_change' });
+  });
+  res.status(204).end();
 });
 
 auth.post('/logout', requirePartialSession, async (req, res) => {

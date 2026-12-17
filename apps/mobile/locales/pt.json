@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "A tua localização só é lida quando picas o ponto, para verificar que estás na obra. Nunca és seguido.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "O telemóvel avisa-te quando chegas a uma obra sem registar IN, ou quando sais sem registar OUT. Escolhe «Sempre» para a localização. Fica no teu telemóvel: nada é enviado, exceto quando registas.",
+    "NSCameraUsageDescription": "A câmara serve apenas para ler o código QR de ativação e o da obra.",
+    "NSFaceIDUsageDescription": "O Face ID confirma que és mesmo tu a registar o ponto."
+  }
+}

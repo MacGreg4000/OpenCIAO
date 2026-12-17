@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Konumun sadece giriş-çıkış yaparken, şantiyede olduğunu kontrol etmek için okunur. Asla takip edilmezsin.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Telefon, bir şantiyeye IN kaydı yapmadan vardığında veya OUT kaydı yapmadan ayrıldığında seni uyarır. Konum için «Her zaman»ı seç. Konum telefonunda kalır: kayıt yaptığın an dışında hiçbir şey gönderilmez.",
+    "NSCameraUsageDescription": "Kamera yalnızca etkinleştirme QR kodunu ve şantiye QR kodunu taramak için kullanılır.",
+    "NSFaceIDUsageDescription": "Face ID, giriş-çıkışı yapanın gerçekten sen olduğunu doğrular."
+  }
+}

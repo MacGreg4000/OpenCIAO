@@ -1,6 +1,6 @@
 # Pointage chantier — Docker Compose (NAS Synology, à côté d'OpenBTP).
 # Dev : `docker compose -f docker/docker-compose.yml up -d pointage-db`
-# Prod : copier .env.example vers docker/.env, remplir les secrets, puis `docker compose -f docker/docker-compose.yml up -d --build`.
+# Prod : `docker/generer-env.sh`, puis `docker compose -f docker/docker-compose.yml up -d --build` (docs/DEPLOIEMENT.md).
 name: pointage
 
 services:
@@ -47,6 +47,8 @@ services:
       CONNECTEUR_ENCRYPTION_KEY: ${CONNECTEUR_ENCRYPTION_KEY:-}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8090}
       ONSS_KEYS_DIR: /run/secrets/onss
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
     volumes:
       # Private keys of the Chaman certificates (never in git, never in the DB).
       - ./secrets/onss:/run/secrets/onss:ro
@@ -62,6 +64,24 @@ services:
       - pointage-server
     ports:
       - "127.0.0.1:${ADMIN_PORT:-8090}:80"
+
+  # Daily encrypted dump (02:30 Brussels, 30 days). Copy ${BACKUP_DIR} off the NAS too (Hyper Backup / C2).
+  pointage-backup:
+    image: mariadb:10.11
+    restart: unless-stopped
+    depends_on:
+      pointage-db:
+        condition: service_healthy
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:-pointage}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_HEURE: ${BACKUP_HEURE:-02:30}
+      BACKUP_JOURS: ${BACKUP_JOURS:-30}
+      TZ: Europe/Brussels
+    entrypoint: ["bash", "/backup.sh"]
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
 
 volumes:
   pointage-db-data:

@@ -7,6 +7,7 @@ import { logger } from './lib/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { adminRouter } from './routes/admin.js';
 import { connecteursRouter } from './routes/connecteurs.js';
+import { wellKnownRouter } from './routes/wellKnown.js';
 import { mobileRouter } from './routes/mobile.js';
 
 /**
@@ -46,6 +47,7 @@ export function createApp() {
   app.use(express.json({ limit: '32kb' }));
   app.use(cookieParser());
 
+  app.use('/.well-known', wellKnownRouter);
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });

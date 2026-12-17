@@ -13,6 +13,9 @@
       "bundleIdentifier": "be.secotech.pointage",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -71,6 +74,18 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "locales": {
+      "fr": "./locales/fr.json",
+      "nl": "./locales/nl.json",
+      "en": "./locales/en.json",
+      "es": "./locales/es.json",
+      "it": "./locales/it.json",
+      "pl": "./locales/pl.json",
+      "pt": "./locales/pt.json",
+      "ro": "./locales/ro.json",
+      "tr": "./locales/tr.json",
+      "bg": "./locales/bg.json"
     }
   }
 }

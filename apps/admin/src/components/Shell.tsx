@@ -9,6 +9,7 @@ const NAV: { to: string; libelle: string; icone: string }[] = [
   { to: '/chantiers', libelle: 'Chantiers', icone: '📍' },
   { to: '/anomalies', libelle: 'Anomalies', icone: '⚠' },
   { to: '/exports', libelle: 'Exports', icone: '⇩' },
+  { to: '/journal', libelle: 'Journal', icone: '≡' },
   { to: '/synchronisation', libelle: 'Synchronisation', icone: '⇄' },
   { to: '/parametres', libelle: 'Paramètres', icone: '⚙' },
 ];

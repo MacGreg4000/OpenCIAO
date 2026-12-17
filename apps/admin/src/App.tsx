@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Shell } from './components/Shell';
 import { api, ApiError, type Etape, type Me } from './lib/api';
-import { BientotDisponible } from './pages/BientotDisponible';
+import { Anomalies } from './pages/Anomalies';
 import { ChantierFiche } from './pages/ChantierFiche';
 import { Chantiers } from './pages/Chantiers';
 import { Employeurs } from './pages/Employeurs';
+import { Exports } from './pages/Exports';
 import { IntervenantFiche } from './pages/IntervenantFiche';
 import { Intervenants } from './pages/Intervenants';
+import { Journal } from './pages/Journal';
 import { Login } from './pages/Login';
+import { Parametres } from './pages/Parametres';
 import { Presences } from './pages/Presences';
 import { Activer, ChantierPublic } from './pages/Publique';
 import { Synchronisation } from './pages/Synchronisation';
@@ -61,9 +64,10 @@ function Admin() {
             <Route path="chantiers" element={<Chantiers me={me} />} />
             <Route path="chantiers/:id" element={<ChantierFiche me={me} />} />
             <Route path="synchronisation" element={<Synchronisation me={me} />} />
-            <Route path="anomalies" element={<BientotDisponible titre="Anomalies" lot={7} />} />
-            <Route path="exports" element={<BientotDisponible titre="Exports" lot={7} />} />
-            <Route path="parametres" element={<BientotDisponible titre="Paramètres" lot={7} />} />
+            <Route path="anomalies" element={<Anomalies me={me} />} />
+            <Route path="exports" element={<Exports />} />
+            <Route path="journal" element={<Journal />} />
+            <Route path="parametres" element={<Parametres me={me} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>

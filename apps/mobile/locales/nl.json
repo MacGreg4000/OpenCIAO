@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Je locatie wordt alleen gelezen als je prikt, om te controleren dat je op de werf bent. Je wordt nooit gevolgd.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "De telefoon waarschuwt je als je op een werf aankomt zonder IN te prikken, of vertrekt zonder OUT te prikken. Kies « Altijd » voor de locatie. Ze blijft op je telefoon: er wordt niets verstuurd, behalve op het moment dat je prikt.",
+    "NSCameraUsageDescription": "De camera dient alleen om de QR-code voor activering en die van de werf te scannen.",
+    "NSFaceIDUsageDescription": "Face ID bevestigt dat jij het echt bent die inklokt."
+  }
+}

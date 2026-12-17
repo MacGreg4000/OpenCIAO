@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "La tua posizione viene letta solo quando timbri, per verificare che sei in cantiere. Non sei mai seguito.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Il telefono ti avvisa quando arrivi in un cantiere senza timbrare IN, o quando te ne vai senza timbrare OUT. Scegli «Sempre» per la posizione. Resta sul tuo telefono: non viene inviato nulla, tranne quando timbri.",
+    "NSCameraUsageDescription": "La fotocamera serve solo a scansionare il codice QR di attivazione e quello del cantiere.",
+    "NSFaceIDUsageDescription": "Face ID conferma che sei proprio tu a timbrare."
+  }
+}

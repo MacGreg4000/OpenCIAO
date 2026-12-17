@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pointage chantier : guide</title>
+<!-- Généré par scripts/generer-guide.mts : ne pas modifier à la main. -->
+<style>
+  :root { --accent: #1F6BFF; --marine: #05122B; --ok: #10b981; --doux: #475569; --bord: #e2e8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: var(--marine); background: #f5f7fb; }
+  nav { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--bord); z-index: 1; }
+  nav a { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--bord); color: var(--marine); text-decoration: none; font-size: 14px; font-weight: 600; }
+  nav a:hover { border-color: var(--accent); color: var(--accent); }
+  nav button { margin-left: auto; padding: 4px 14px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+  section { scroll-margin-top: 64px; max-width: 760px; margin: 24px auto; padding: 28px 32px; background: #fff; border: 1px solid var(--bord); border-radius: 22px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  header h1 { margin: 0; font-size: 28px; }
+  header p { margin: 0; color: var(--doux); font-size: 14px; }
+  svg { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .logo { width: 48px; height: 48px; flex: none; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  ol li { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--bord); }
+  ol li svg { width: 64px; height: 64px; flex: none; }
+  ol li p { margin: 0; }
+  .num { position: absolute; left: -6px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--marine); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+  .plein-ok { fill: var(--ok); stroke: var(--ok); }
+  .plein-out { fill: var(--marine); stroke: var(--marine); }
+  .txt { fill: #fff; stroke: none; font: 700 14px sans-serif; }
+  b { white-space: nowrap; color: var(--accent); }
+  .notes { margin: 14px 0 0; padding: 14px 18px 14px 34px; background: #eef4ff; border-radius: 14px; }
+  .notes li { margin: 4px 0; }
+  @media print {
+    body { background: #fff; font-size: 15px; }
+    nav { display: none; }
+    section { margin: 0; border: 0; border-radius: 0; padding: 0; page-break-after: always; break-after: page; }
+    section:last-child { page-break-after: auto; break-after: auto; }
+    @page { size: A4; margin: 16mm; }
+  }
+</style>
+</head>
+<body>
+<nav><a href="#fr" lang="fr">Français</a><a href="#nl" lang="nl">Nederlands</a><a href="#en" lang="en">English</a><a href="#es" lang="es">Español</a><a href="#it" lang="it">Italiano</a><a href="#pl" lang="pl">Polski</a><a href="#pt" lang="pt">Português</a><a href="#ro" lang="ro">Română</a><a href="#tr" lang="tr">Türkçe</a><a href="#bg" lang="bg">Български</a><button type="button" id="imprimer">Imprimer</button></nav>
+<section id="fr" lang="fr">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Comment pointer</h1><p>Pointage chantier · Français</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Installe l’app « Pointage chantier » avec le lien reçu, puis ouvre le lien d’activation ou choisis « <b>Scanne le QR code reçu</b> ».</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Choisis ta langue et un code PIN à 4 chiffres. Autorise la position et les notifications.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>En arrivant sur le chantier : ouvre l’app et appuie sur <b>POINTER IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>En partant du chantier : appuie sur <b>POINTER OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Pas de réseau ? Pointe quand même. L’envoi se fait tout seul quand le réseau revient.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Pointe toujours toi-même, avec ton téléphone. Pointer pour un collègue est interdit.</li>
+    <li>Ta position est lue seulement quand tu pointes. Personne ne te suit.</li>
+    <li>Un problème ? <b>Réglages</b> › <b>Contacter l’entreprise</b>.</li>
+  </ul>
+</section>
+<section id="nl" lang="nl">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Zo registreer je</h1><p>Pointage chantier · Nederlands</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Installeer de app « Pointage chantier » via de link die je kreeg. Open daarna de activeringslink of kies « <b>Scan de ontvangen QR-code</b> ».</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Kies je taal en een pincode van 4 cijfers. Sta locatie en meldingen toe.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Bij aankomst op de werf: open de app en druk op <b>PRIK IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Bij vertrek van de werf: druk op <b>PRIK OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Geen netwerk? Registreer toch. Het wordt vanzelf verstuurd zodra er weer netwerk is.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Registreer altijd zelf, met je eigen telefoon. Registreren voor een collega is verboden.</li>
+    <li>Je locatie wordt alleen gelezen wanneer je registreert. Niemand volgt je.</li>
+    <li>Een probleem? <b>Instellingen</b> › <b>Firma contacteren</b>.</li>
+  </ul>
+</section>
+<section id="en" lang="en">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>How to clock in</h1><p>Pointage chantier · English</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Install the “Pointage chantier” app from the link you received, then open the activation link or choose “<b>Scan the QR code you received</b>”.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Choose your language and a 4-digit PIN. Allow location and notifications.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>When you arrive on site: open the app and tap <b>CLOCK IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>When you leave the site: tap <b>CLOCK OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>No network? Clock in anyway. It is sent automatically when the network comes back.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Always clock in yourself, on your own phone. Clocking in for a colleague is forbidden.</li>
+    <li>Your location is read only when you clock in or out. Nobody tracks you.</li>
+    <li>A problem? <b>Settings</b> › <b>Contact the company</b>.</li>
+  </ul>
+</section>
+<section id="es" lang="es">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Cómo fichar</h1><p>Pointage chantier · Español</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Instala la app «Pointage chantier» con el enlace que recibiste y abre el enlace de activación o elige «<b>Escanea el código QR recibido</b>».</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Elige tu idioma y un PIN de 4 cifras. Permite la ubicación y las notificaciones.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Al llegar a la obra: abre la app y pulsa <b>FICHAR IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Al salir de la obra: pulsa <b>FICHAR OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>¿Sin cobertura? Ficha igualmente. Se envía solo cuando vuelve la red.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Ficha siempre tú mismo, con tu teléfono. Está prohibido fichar por un compañero.</li>
+    <li>Tu ubicación solo se lee cuando fichas. Nadie te sigue.</li>
+    <li>¿Un problema? <b>Ajustes</b> › <b>Contactar con la empresa</b>.</li>
+  </ul>
+</section>
+<section id="it" lang="it">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Come timbrare</h1><p>Pointage chantier · Italiano</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Installa l’app «Pointage chantier» dal link ricevuto, poi apri il link di attivazione o scegli «<b>Scansiona il codice QR ricevuto</b>».</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Scegli la lingua e un PIN di 4 cifre. Consenti la posizione e le notifiche.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Quando arrivi in cantiere: apri l’app e premi <b>TIMBRA IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Quando lasci il cantiere: premi <b>TIMBRA OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Niente rete? Timbra lo stesso. L’invio avviene da solo quando torna la rete.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Timbra sempre tu, con il tuo telefono. È vietato timbrare per un collega.</li>
+    <li>La tua posizione viene letta solo quando timbri. Nessuno ti segue.</li>
+    <li>Un problema? <b>Impostazioni</b> › <b>Contatta la ditta</b>.</li>
+  </ul>
+</section>
+<section id="pl" lang="pl">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Jak się odbijać</h1><p>Pointage chantier · Polski</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Zainstaluj aplikację „Pointage chantier” z otrzymanego linku, potem otwórz link aktywacyjny lub wybierz „<b>Zeskanuj otrzymany kod QR</b>”.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Wybierz język i 4-cyfrowy PIN. Zezwól na lokalizację i powiadomienia.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Po przyjściu na budowę: otwórz aplikację i naciśnij <b>WEJŚCIE IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Wychodząc z budowy: naciśnij <b>WYJŚCIE OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Brak sieci? Odbij się mimo to. Dane wyślą się same, gdy sieć wróci.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Zawsze odbijaj się sam, na swoim telefonie. Odbijanie za kolegę jest zabronione.</li>
+    <li>Lokalizacja jest odczytywana tylko przy odbiciu. Nikt cię nie śledzi.</li>
+    <li>Problem? <b>Ustawienia</b> › <b>Kontakt z firmą</b>.</li>
+  </ul>
+</section>
+<section id="pt" lang="pt">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Como registar o ponto</h1><p>Pointage chantier · Português</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Instala a app «Pointage chantier» com o link recebido e depois abre o link de ativação ou escolhe «<b>Lê o código QR recebido</b>».</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Escolhe a tua língua e um PIN de 4 algarismos. Permite a localização e as notificações.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Ao chegar à obra: abre a app e carrega em <b>ENTRADA IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Ao sair da obra: carrega em <b>SAÍDA OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Sem rede? Regista na mesma. O envio faz-se sozinho quando a rede voltar.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Regista sempre tu mesmo, no teu telemóvel. É proibido registar por um colega.</li>
+    <li>A tua localização só é lida quando registas. Ninguém te segue.</li>
+    <li>Um problema? <b>Definições</b> › <b>Contactar a empresa</b>.</li>
+  </ul>
+</section>
+<section id="ro" lang="ro">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Cum te pontezi</h1><p>Pointage chantier · Română</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Instalează aplicația „Pointage chantier” din linkul primit, apoi deschide linkul de activare sau alege „<b>Scanează codul QR primit</b>”.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Alege limba și un PIN de 4 cifre. Permite locația și notificările.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Când ajungi pe șantier: deschide aplicația și apasă <b>PONTAJ IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Când pleci de pe șantier: apasă <b>PONTAJ OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Nu ai semnal? Pontează-te oricum. Trimiterea se face singură când revine semnalul.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Pontează-te mereu tu, de pe telefonul tău. Este interzis să pontezi pentru un coleg.</li>
+    <li>Locația ta este citită doar când te pontezi. Nimeni nu te urmărește.</li>
+    <li>O problemă? <b>Setări</b> › <b>Contactează firma</b>.</li>
+  </ul>
+</section>
+<section id="tr" lang="tr">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Giriş-çıkış nasıl yapılır</h1><p>Pointage chantier · Türkçe</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Aldığın bağlantıdan «Pointage chantier» uygulamasını yükle, sonra etkinleştirme bağlantısını aç veya «<b>Aldığın QR kodu tara</b>» seçeneğini seç.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Dilini ve 4 haneli bir PIN seç. Konum ve bildirimlere izin ver.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Şantiyeye vardığında: uygulamayı aç ve <b>GİRİŞ IN</b> düğmesine bas.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Şantiyeden ayrılırken: <b>ÇIKIŞ OUT</b> düğmesine bas.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Şebeke yok mu? Yine de kayıt yap. Şebeke gelince kendiliğinden gönderilir.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Kaydı her zaman kendin, kendi telefonunla yap. Bir iş arkadaşın için kayıt yapmak yasaktır.</li>
+    <li>Konumun yalnızca kayıt yaptığında okunur. Kimse seni takip etmez.</li>
+    <li>Sorun mu var? <b>Ayarlar</b> › <b>Firmayla iletişim</b>.</li>
+  </ul>
+</section>
+<section id="bg" lang="bg">
+  <header><svg viewBox="0 0 64 64" class="logo"><circle cx="32" cy="32" r="26"/><path d="M32 18v14l9 6"/></svg><div><h1>Как да се отчиташ</h1><p>Pointage chantier · Български</p></div></header>
+  <ol>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="6"/><rect x="23" y="17" width="8" height="8"/><rect x="33" y="17" width="8" height="8"/><rect x="23" y="27" width="8" height="8"/><path d="M33 31h8M37 27v8"/><path d="M28 49h8"/></svg><span class="num">1</span><p>Инсталирай приложението „Pointage chantier“ от получения линк, после отвори линка за активиране или избери „<b>Сканирай получения QR код</b>“.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s16-15 16-28a16 16 0 0 0-32 0c0 13 16 28 16 28z"/><circle cx="32" cy="30" r="6"/></svg><span class="num">2</span><p>Избери език и ПИН от 4 цифри. Разреши местоположението и известията.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-ok"/><text x="32" y="37" text-anchor="middle" class="txt">IN</text></svg><span class="num">3</span><p>Когато пристигнеш на обекта: отвори приложението и натисни <b>ВЛИЗАНЕ IN</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="24" rx="12" class="plein-out"/><text x="32" y="37" text-anchor="middle" class="txt">OUT</text></svg><span class="num">4</span><p>Когато си тръгваш от обекта: натисни <b>ИЗЛИЗАНЕ OUT</b>.</p></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z"/><path d="M10 54 54 10"/></svg><span class="num">5</span><p>Няма мрежа? Отчети се въпреки това. Изпращането става само, когато мрежата се върне.</p></li>
+  </ol>
+  <ul class="notes">
+    <li>Винаги се отчитай сам, от своя телефон. Забранено е да се отчиташ вместо колега.</li>
+    <li>Местоположението ти се чете само когато се отчиташ. Никой не те следи.</li>
+    <li>Проблем? <b>Настройки</b> › <b>Свържи се с фирмата</b>.</li>
+  </ul>
+</section>
+<script src="guide.js"></script>
+</body>
+</html>

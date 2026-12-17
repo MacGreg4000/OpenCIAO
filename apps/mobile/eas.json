@@ -9,11 +9,11 @@
     },
     "preview": {
       "distribution": "internal",
-      "env": { "POINTAGE_SERVER_URL": "https://pointage.example.be" }
+      "env": { "POINTAGE_SERVER_URL": "https://pointage.secotech.be" }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "POINTAGE_SERVER_URL": "https://pointage.example.be" }
+      "env": { "POINTAGE_SERVER_URL": "https://pointage.secotech.be" }
     }
   },
   "submit": { "production": {} }

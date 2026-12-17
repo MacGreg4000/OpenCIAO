@@ -40,7 +40,10 @@
   }
   .ob-btn {
     @apply inline-flex min-h-[40px] items-center justify-center rounded-full border border-gray-200 bg-white/80 px-4 text-[13px]
-      font-semibold text-gray-700 hover:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100;
+      font-semibold text-gray-700 hover:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700;
+  }
+  .ob-btn-danger {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full bg-probleme px-5 text-[14px] font-semibold text-white disabled:opacity-50;
   }
   .ob-error { @apply rounded-row bg-probleme/10 px-3 py-2 text-[13px] font-semibold text-[#be123c] dark:text-rose-300; }
 }

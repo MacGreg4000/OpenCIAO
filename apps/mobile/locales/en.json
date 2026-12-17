@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Your location is read only when you clock, to check you are on the site. You are never tracked.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Your phone warns you when you arrive on a site without clocking IN, or leave it without clocking OUT. Choose “Always” for location. It stays on your phone: nothing is sent, except when you clock.",
+    "NSCameraUsageDescription": "The camera is only used to scan the activation QR code and the site QR code.",
+    "NSFaceIDUsageDescription": "Face ID confirms it is really you clocking in."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Ta position est lue seulement quand tu pointes, pour vérifier que tu es sur le chantier. Elle n’est jamais suivie.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Le téléphone te prévient quand tu arrives sur un chantier sans avoir pointé IN, ou quand tu le quittes sans avoir pointé OUT. Choisis « Toujours » pour la position. Elle reste sur ton téléphone : rien n’est envoyé, sauf au moment où tu pointes.",
+    "NSCameraUsageDescription": "La caméra sert uniquement à scanner le QR code d'activation et celui du chantier.",
+    "NSFaceIDUsageDescription": "Face ID confirme que c'est bien toi qui pointes."
+  }
+}
