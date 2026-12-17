@@ -72,7 +72,10 @@ export function IntervenantFiche({ me }: { me: Me }) {
             <Info l="Employeur"><Link to={`/intervenants?employeurId=${i.employeur.id}`} className="hover:underline">{i.employeur.raisonSociale}</Link></Info>
             <Info l="NISS / BIS"><span className="font-mono">{i.nissMasque ?? <Badge ton="probleme">manquant : pas d’envoi ONSS</Badge>}</span></Info>
             <Info l="Qualité">{QUALITES[i.qualite] ?? i.qualite}</Info>
-            <Info l="Langue de l’app">{LANGUES[i.langue] ?? i.langue}</Info>
+            <Info l="Langue de l’app">
+              {LANGUES[i.langue] ?? i.langue}
+              <a className="ml-2 text-accent hover:underline" target="_blank" rel="noreferrer" href={lienGuide(i.langue)}>guide à imprimer</a>
+            </Info>
             <Info l="Téléphone">{i.telephone ?? '—'}</Info>
             <Info l="Email">{i.email ?? '—'}</Info>
             <Info l="Limosa">
@@ -141,9 +144,12 @@ function Info({ l, children }: { l: string; children: React.ReactNode }) {
 }
 
 /** Printable activation sheet + sharing (copy, WhatsApp, email). */
-function ModaleQr({ qr, nom, onFermer }: { qr: QrActivation; nom: string; langue: string; onFermer: () => void }) {
+/** One-page worker guide, opened in the worker's language (apps/admin/public/guide.html). */
+const lienGuide = (langue: string) => `${window.location.origin}/guide.html#${encodeURIComponent(langue)}`;
+
+function ModaleQr({ qr, nom, langue, onFermer }: { qr: QrActivation; nom: string; langue: string; onFermer: () => void }) {
   const [copie, setCopie] = useState(false);
-  const message = `Bonjour ${nom}, voici ton lien pour activer l’app Pointage chantier : ${qr.lien} (code ${qr.code}, valable jusqu’au ${dateHeure(qr.expireLe)}).`;
+  const message = `Bonjour ${nom}, voici ton lien pour activer l’app Pointage chantier : ${qr.lien} (code ${qr.code}, valable jusqu’au ${dateHeure(qr.expireLe)}). Mode d’emploi : ${lienGuide(langue)}`;
   return (
     <Modale titre="QR d’activation" onFermer={onFermer}>
       <div className="text-center">
@@ -166,6 +172,7 @@ function ModaleQr({ qr, nom, onFermer }: { qr: QrActivation; nom: string; langue
           {copie ? 'Lien copié ✓' : 'Copier le lien'}
         </button>
         <a className="ob-btn" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(message)}`}>WhatsApp</a>
+        <a className="ob-btn" target="_blank" rel="noreferrer" href={lienGuide(langue)}>Guide ({LANGUES[langue] ?? langue})</a>
         <a className="ob-btn" href={`mailto:?subject=${encodeURIComponent('Activation Pointage chantier')}&body=${encodeURIComponent(message)}`}>Email</a>
       </div>
     </Modale>

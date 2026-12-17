@@ -18,7 +18,8 @@
     "postinstall": "prisma generate",
     "start:prod": "prisma migrate deploy && node dist/index.js",
     "onss:configure": "tsx --env-file=.env src/scripts/onss-configure.ts",
-    "onss:test": "tsx --env-file=.env src/scripts/onss-simulation-test.ts"
+    "onss:test": "tsx --env-file=.env src/scripts/onss-simulation-test.ts",
+    "demo:stores": "tsx --env-file=.env src/scripts/demo-stores.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",

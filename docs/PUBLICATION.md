@@ -83,6 +83,8 @@ Apple doit pouvoir ouvrir l'app.
      - en cas de refus, publier d'abord sans les rappels. Il suffit de ne pas activer les rappels : le pointage marche avec la seule position « pendant l'utilisation ».
    - **Politique de confidentialité :** même URL que pour iOS.
 5. **Production :** dès que les déclarations sont acceptées. L'app sera visible dans les recherches du Play Store, ce qui ne pose pas de problème : sans code d'activation, elle ne sert à rien.
+   - **Pour la garder cachée**, il faut rester en **test fermé** au lieu de passer en production. Les testeurs sont gérés par un Google Groupe ouvert : l'ouvrier clique sur le lien du groupe, puis sur le lien d'installation. Il faut un compte Google sur le téléphone, ce qui est le cas sur presque tous les Android. Les mises à jour arrivent normalement par le Play Store.
+   - Le « Google Play géré » (applis privées) ne convient pas : il ne marche que sur les téléphones inscrits dans une gestion de flotte d'entreprise, ce qui n'est pas le cas des téléphones des sous-traitants.
 
 ## 5. Brancher les liens d'activation
 
