@@ -6,7 +6,7 @@ Contrat partagé : `packages/shared/src/sync.ts` (copié dans OpenBTP en `src/li
 | Donnée | Maître | Sens |
 |---|---|---|
 | Sous-traitant → Employeur | OpenBTP | OpenBTP → Pointage |
-| Ouvrier interne → Intervenant | OpenBTP | OpenBTP → Pointage |
+| Ouvrier interne → Intervenant (NISS compris, s'il n'est pas déjà pris par un autre intervenant) | OpenBTP | OpenBTP → Pointage ; un intervenant saisi à la main avec le même NISS est relié |
 | Ouvrier de sous-traitant → Intervenant | **Pointage** (NISS, Limosa, langue…) | OpenBTP → Pointage seulement pour créer / relier ; Pointage → OpenBTP (sans NISS) |
 | Chantier : nom, client, adresse, statut, montant | OpenBTP | OpenBTP → Pointage |
 | Chantier : CIAO, envoi ONSS, Catena, zone GPS, période | **Pointage** | Pointage → OpenBTP |

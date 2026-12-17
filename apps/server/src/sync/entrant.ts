@@ -114,14 +114,36 @@ async function employeurInterne(tx: Tx, organisationId: string): Promise<Employe
 
 async function ouvrierInterne(tx: Tx, c: ChangementEntrant): Promise<Resultat> {
   const where = { organisationId_sourceExterne_idExterne: { organisationId: c.organisationId, sourceExterne: SOURCES.ouvrierInterne, idExterne: c.id } };
-  const existing = await tx.intervenant.findUnique({ where });
+  let existing = await tx.intervenant.findUnique({ where });
   if (c.operation === 'DELETE') {
     if (existing) await tx.intervenant.update({ where: { id: existing.id }, data: { actif: false, majExterneLe: c.majLe } });
     return 'APPLIQUE';
   }
   if (existing && perime(existing.majExterneLe, c.majLe)) return 'IGNORE';
   const d = parse('ouvrier-interne', c.donnees);
-  const data = { nom: d.nom, prenom: d.prenom, telephone: d.telephone, email: d.email, actif: d.actif, majExterneLe: c.majLe };
+  const niss = d.numeroNational && nissValide(d.numeroNational) ? d.numeroNational : null;
+  const byNiss = niss ? await tx.intervenant.findUnique({ where: { organisationId_nissHash: { organisationId: c.organisationId, nissHash: hashNiss(niss) } } }) : null;
+  let lie = false;
+  // A worker already entered by hand in Pointage with the same NISS: link it instead of creating a duplicate.
+  if (!existing && byNiss && !byNiss.sourceExterne) {
+    existing = byNiss;
+    lie = true;
+  }
+  // OpenBTP is the master of internal workers, NISS included, unless it belongs to someone else here.
+  const nissLibre = !!niss && (!byNiss || byNiss.id === existing?.id);
+  if (niss && !nissLibre) {
+    await journaliser(tx, { organisationId: c.organisationId, acteur: ACTEUR, action: 'synchro.niss_deja_utilise', cible: `ouvrier-interne:${c.id}` });
+  }
+  const data = {
+    nom: d.nom,
+    prenom: d.prenom,
+    telephone: d.telephone,
+    email: d.email,
+    actif: d.actif,
+    majExterneLe: c.majLe,
+    ...(nissLibre && niss ? { nissChiffre: encryptNiss(niss), nissHash: hashNiss(niss) } : {}),
+    ...(lie ? { sourceExterne: SOURCES.ouvrierInterne, idExterne: c.id } : {}),
+  };
   const intervenant = existing
     ? await tx.intervenant.update({ where: { id: existing.id }, data, include: { employeur: true } })
     : await tx.intervenant.create({
@@ -135,7 +157,7 @@ async function ouvrierInterne(tx: Tx, c: ChangementEntrant): Promise<Resultat> {
         },
         include: { employeur: true },
       });
-  if (!existing) await emettre(tx, c.organisationId, 'intervenant', intervenant.id, intervenantSortant(intervenant));
+  if (!existing || lie) await emettre(tx, c.organisationId, 'intervenant', intervenant.id, intervenantSortant(intervenant));
   return 'APPLIQUE';
 }
 

@@ -133,6 +133,27 @@ describe('webhook OpenBTP -> Pointage', () => {
     expect(JSON.stringify(sortant.payload)).not.toContain(niss);
   });
 
+  it('takes the NISS of internal workers from OpenBTP and links a worker entered by hand', async () => {
+    const { org, intervenant, niss } = await createFixture();
+    const c = await connecteurPour(org.id);
+    // New internal worker with a NISS: created with it, encrypted.
+    const nouveau = testNiss();
+    await webhook(c.id, { entite: 'ouvrier-interne', id: 'oi1', donnees: { nom: 'Scardina', prenom: 'Jordy', telephone: null, email: null, numeroNational: nouveau, actif: true } }).expect(200);
+    const cree = await prisma.intervenant.findFirstOrThrow({ where: { organisationId: org.id, idExterne: 'oi1' } });
+    expect(cree.nissHash).toBeTruthy();
+    expect(cree.nissChiffre).not.toContain(nouveau);
+    // Same NISS as a worker entered by hand in Pointage: linked, no duplicate.
+    await webhook(c.id, { entite: 'ouvrier-interne', id: 'oi2', donnees: { nom: 'Popescu', prenom: 'Ion', telephone: null, email: null, numeroNational: niss, actif: true } }).expect(200);
+    expect(await prisma.intervenant.findUniqueOrThrow({ where: { id: intervenant.id } })).toMatchObject({ sourceExterne: 'openbtp:ouvrier-interne', idExterne: 'oi2' });
+    expect(await prisma.intervenant.count({ where: { organisationId: org.id } })).toBe(2);
+    // A NISS already used by another worker is not copied, and is journaled (without the NISS).
+    await webhook(c.id, { entite: 'ouvrier-interne', id: 'oi3', donnees: { nom: 'Autre', prenom: 'X', telephone: null, email: null, numeroNational: nouveau, actif: true } }).expect(200);
+    expect((await prisma.intervenant.findFirstOrThrow({ where: { organisationId: org.id, idExterne: 'oi3' } })).nissHash).toBeNull();
+    const alerte = await prisma.journal.findFirstOrThrow({ where: { organisationId: org.id, action: 'synchro.niss_deja_utilise' } });
+    expect(JSON.stringify(alerte)).not.toContain(nouveau);
+    for (const e of await prisma.synchroEvenement.findMany({ where: { sens: 'SORTANT' } })) expect(JSON.stringify(e.payload)).not.toMatch(new RegExp(`${nouveau}|${niss}`));
+  });
+
   it('turns planning assignments and orders into authorizations, deactivated on DELETE', async () => {
     const org = await createOrganisation();
     const c = await connecteurPour(org.id);

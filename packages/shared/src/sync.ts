@@ -48,6 +48,8 @@ export const ouvrierInterneSchema = z.object({
   prenom: z.string().trim().max(100).default(''),
   telephone: nullableString,
   email: nullableString,
+  /** NISS / BIS if OpenBTP has it (same handling as for `ouvrierSchema`). */
+  numeroNational: nullableString,
   actif: z.boolean().default(true),
 });
 

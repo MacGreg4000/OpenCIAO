@@ -77,11 +77,11 @@ En fonctionnement normal, les workers du serveur font tout cela automatiquement,
 - **Libellés officiels** des remarques (`/refData/remarks`) : rafraîchis chaque jour. Les explications et actions conseillées en français sont dans `apps/server/src/onss/remarques.ts`.
 
 ## Premier test réel (17/12/2026, Simulation)
-- Compte Chaman `<client-id-chaman>`, certificat auto-signé RSA 2048 : jeton OAuth obtenu.
+- Compte web service Chaman de Secotech, certificat auto-signé RSA 2048 : jeton OAuth obtenu.
 - `/refData/remarks` : 34 codes chargés.
 - Une référence Catena inventée (`TESTCATENA001`) est **refusée** à l'envoi (`contractual-relationship-reference`) : l'ONSS vérifie la référence, pas seulement son format.
 - Avec la référence d'exemple du manuel (`1Y1003SQ5VSSZ`) : enregistrement **créé** (id 812446), puis validité `FAILED` avec les remarques attendues pour des données de test : CAW_1 (pas de Dimona pour ce NISS), CAW_10 (déclaration Catena inexistante), CAW_14 (doublon, envoi en double script + serveur).
-- Avec un vrai ouvrier interne (Dimona en cours) et une vraie référence Catena de Secotech (`1Y1-003SQ5V-SS-Z`) : enregistrement créé (id 811648), validité `FAILED` avec **CAW_10 seulement** (« DDT inconnu »). Le NISS, la Dimona et le lien avec Secotech sont donc reconnus.
+- Avec un vrai ouvrier interne (Dimona en cours) et une vraie référence Catena d'un chantier de Secotech : enregistrement créé (id 811648), validité `FAILED` avec **CAW_10 seulement** (« DDT inconnu »). Le NISS, la Dimona et le lien avec Secotech sont donc reconnus.
 - À éclaircir : la Simulation connaît-elle les déclarations Catena réelles ? Revoir la validité à J+1 (contrôle automatique), puis poser la question à l'ONSS si CAW_10 persiste.
 
 ## À confirmer lors du premier test réel
