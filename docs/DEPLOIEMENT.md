@@ -46,6 +46,7 @@ Clés ONSS : générer la clé et le certificat dans `docker/secrets/onss/` comm
 ## 4. Démarrer
 
 ```bash
+mkdir -p docker/backups                # Synology ne crée pas les dossiers montés
 docker compose -f docker/docker-compose.yml up -d --build
 docker compose -f docker/docker-compose.yml ps        # les 4 services « running », server « healthy »
 ```
