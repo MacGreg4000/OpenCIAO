@@ -7,12 +7,12 @@ import { versionInferieure } from '../src/logic/version.ts';
 import { chantiersProches, distanceAvantZone } from '../src/logic/zone.ts';
 
 test('activation: link with server, raw code, garbage', () => {
-  assert.deepEqual(lireActivation('https://pointage.secotech.be/activer/n24skctf'), { serveur: 'https://pointage.secotech.be', code: 'N24SKCTF' });
+  assert.deepEqual(lireActivation('https://pointage.secotech.synology.me/activer/n24skctf'), { serveur: 'https://pointage.secotech.synology.me', code: 'N24SKCTF' });
   assert.deepEqual(lireActivation('http://192.168.1.10:5173/activer/ABCD2345?x=1'), { serveur: 'http://192.168.1.10:5173', code: 'ABCD2345' });
   assert.deepEqual(lireActivation(' abcd-2345 '), { serveur: null, code: 'ABCD2345' });
   assert.equal(lireActivation('https://evil.example/autre/ABCD2345'), null);
   assert.equal(lireActivation('ABC'), null);
-  assert.equal(lireQrChantier('https://pointage.secotech.be/chantier/cmxdj4pzz000a1auciz7loqeb'), 'cmxdj4pzz000a1auciz7loqeb');
+  assert.equal(lireQrChantier('https://pointage.secotech.synology.me/chantier/cmxdj4pzz000a1auciz7loqeb'), 'cmxdj4pzz000a1auciz7loqeb');
 });
 
 test('zone: radius + accuracy (capped at 100) + 50 m', () => {

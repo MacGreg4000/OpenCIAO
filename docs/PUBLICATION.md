@@ -23,7 +23,7 @@ eas login                       # ton compte Expo
 eas init                        # crée le projet sur expo.dev et ajoute extra.eas.projectId à app.json
 ```
 
-L'adresse du serveur est fixée dans `eas.json` : `https://pointage.secotech.be` pour les profils `preview` et `production`. Si le domaine change, la modifier là. Le lien d'activation transporte de toute façon l'adresse du serveur et prend le dessus sur celle de `eas.json`.
+L'adresse du serveur est fixée dans `eas.json` : `https://pointage.secotech.synology.me` pour les profils `preview` et `production`. Si le domaine change, la modifier là. Le lien d'activation transporte de toute façon l'adresse du serveur et prend le dessus sur celle de `eas.json`.
 
 ## 2. Premiers builds
 
@@ -62,7 +62,7 @@ Apple doit pouvoir ouvrir l'app.
   - Données liées à l'utilisateur : localisation précise, nom, identifiants (numéro national), identifiant d'appareil.
   - Usage : « Fonctionnalités de l'app ».
   - Aucune donnée utilisée pour suivre l'utilisateur, aucune publicité.
-- **URL de confidentialité :** `https://pointage.secotech.be/confidentialite.html`. Compléter d'abord l'adresse de contact dans cette page (`apps/admin/public/confidentialite.html`, 3 endroits).
+- **URL de confidentialité :** `https://pointage.secotech.synology.me/confidentialite.html`. Compléter d'abord l'adresse de contact dans cette page (`apps/admin/public/confidentialite.html`, 3 endroits).
 
 ## 4. Android : test interne, puis production
 
@@ -92,7 +92,7 @@ Une fois l'app créée dans les deux stores, compléter `docker/.env` sur le NAS
 - `APPLE_TEAM_ID` : developer.apple.com › Membership ;
 - `ANDROID_CERT_SHA256` : Play Console › Intégrité de l'app › Signature d'app › empreinte SHA-256 de la **clé de signature d'app** (pas de la clé d'envoi).
 
-Les liens `https://pointage.secotech.be/activer/CODE` ouvrent alors l'app directement. Il faut une version de l'app construite après cette étape **avec le bon domaine dans `eas.json`**.
+Les liens `https://pointage.secotech.synology.me/activer/CODE` ouvrent alors l'app directement. Il faut une version de l'app construite après cette étape **avec le bon domaine dans `eas.json`**.
 
 ## 6. Fiche store (textes prêts)
 
@@ -119,6 +119,6 @@ Les liens `https://pointage.secotech.be/activer/CODE` ouvrent alors l'app direct
 
 ## 7. Guide pour les ouvriers
 
-- **Guide d'une page, en 10 langues :** `https://pointage.secotech.be/guide.html`. Le bouton « Imprimer » produit une page A4 par langue.
-- **Pour l'envoyer à un ouvrier :** `https://pointage.secotech.be/guide.html#ro` (roumain), `#pl`, `#pt`, etc.
+- **Guide d'une page, en 10 langues :** `https://pointage.secotech.synology.me/guide.html`. Le bouton « Imprimer » produit une page A4 par langue.
+- **Pour l'envoyer à un ouvrier :** `https://pointage.secotech.synology.me/guide.html#ro` (roumain), `#pl`, `#pt`, etc.
 - **Le texte se modifie dans** `scripts/generer-guide.mts` ; ce script produit ensuite `apps/admin/public/guide.html`. Les traductions sont à faire relire : voir `packages/shared/src/i18n/A_RELIRE.md`.

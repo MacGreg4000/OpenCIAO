@@ -1,9 +1,9 @@
 # Mettre Pointage en service sur le NAS
 
-Cible : NAS Synology (DSM 7.2 ou plus récent, Container Manager), à côté d'OpenBTP. Une seule adresse publique en HTTPS, par exemple `https://pointage.secotech.be`. Elle sert :
+Cible : NAS Synology (DSM 7.2 ou plus récent, Container Manager), à côté d'OpenBTP. Une seule adresse publique en HTTPS, par exemple `https://pointage.secotech.synology.me`. Elle sert :
 - le back-office ;
 - l'API des téléphones ;
-- les liens d'activation `https://pointage.secotech.be/activer/CODE`.
+- les liens d'activation `https://pointage.secotech.synology.me/activer/CODE`.
 
 ```
 Internet ──443──► reverse proxy DSM (certificat Let's Encrypt)
@@ -17,9 +17,9 @@ Aucun port de conteneur n'est ouvert sur le réseau : tout est lié à `127.0.0.
 
 ## 1. Avant de commencer (à faire une fois)
 
-1. **DNS** : créer l'enregistrement `pointage.secotech.be` qui pointe vers l'IP publique du bureau (type A). Si l'IP n'est pas fixe, utiliser un CNAME vers le DDNS Synology.
+1. **DNS** : rien à faire. `pointage.secotech.synology.me` est un sous-domaine du DDNS Synology `secotech.synology.me`, qui suit déjà l'IP publique du bureau.
 2. **Box internet** : rediriger le port **443** (et le **80**, pour le renouvellement Let's Encrypt) vers le NAS. C'est sans doute déjà fait pour OpenBTP.
-3. **Certificat** : DSM › Panneau de configuration › Sécurité › Certificat › Ajouter › Let's Encrypt, pour `pointage.secotech.be`.
+3. **Certificat** : vérifier dans DSM › Panneau de configuration › Sécurité › Certificat que le certificat de `secotech.synology.me` couvre aussi `*.secotech.synology.me` (joker), et l'attribuer au proxy inversé `pointage.secotech.synology.me`. Sinon, ajouter un certificat Let's Encrypt pour ce nom.
 4. **Gestionnaire de mots de passe** : y prévoir une fiche « Pointage – clés serveur ». Les clés de l'étape 3 y seront copiées.
    > **Une clé perdue ne se récupère pas.** Sans `NISS_ENCRYPTION_KEY`, les NISS deviennent illisibles. Sans `BACKUP_PASSPHRASE`, les sauvegardes sont inutilisables.
 
@@ -57,7 +57,7 @@ DSM › Panneau de configuration › Portail de connexion › Avancé › **Prox
 
 | | Protocole | Nom d'hôte | Port |
 |---|---|---|---|
-| Source | HTTPS | `pointage.secotech.be` | 443 |
+| Source | HTTPS | `pointage.secotech.synology.me` | 443 |
 | Destination | HTTP | `localhost` | 8090 |
 
 - Cocher **HSTS**.
@@ -66,8 +66,8 @@ DSM › Panneau de configuration › Portail de connexion › Avancé › **Prox
 
 Vérifier depuis un téléphone en 4G (hors du wifi du bureau) :
 ```
-https://pointage.secotech.be/api/health      →  {"ok":true}
-https://pointage.secotech.be/                →  écran de connexion du back-office
+https://pointage.secotech.synology.me/api/health      →  {"ok":true}
+https://pointage.secotech.synology.me/                →  écran de connexion du back-office
 ```
 
 ## 6. Premier administrateur
@@ -125,7 +125,7 @@ ANDROID_CERT_SHA256=AA:BB:…:FF           # Play Console › Intégrité de l'a
 ```
 Puis lancer `docker compose -f docker/docker-compose.yml up -d`.
 
-À vérifier : `https://pointage.secotech.be/.well-known/apple-app-site-association` et `https://pointage.secotech.be/.well-known/assetlinks.json` répondent. Tant que ces deux valeurs ne sont pas remplies, le lien d'activation ouvre une page web qui affiche le code à saisir dans l'app ; ça fonctionne aussi.
+À vérifier : `https://pointage.secotech.synology.me/.well-known/apple-app-site-association` et `https://pointage.secotech.synology.me/.well-known/assetlinks.json` répondent. Tant que ces deux valeurs ne sont pas remplies, le lien d'activation ouvre une page web qui affiche le code à saisir dans l'app ; ça fonctionne aussi.
 
 ## Dépannage
 

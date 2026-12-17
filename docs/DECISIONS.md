@@ -10,7 +10,7 @@ On partage avec OpenBTP : TypeScript 5.8, Prisma 6, MariaDB 10.11 (provider `mys
 Modèles et champs Prisma **en français**, exactement comme la spec (§6). Fonctions, variables, fichiers et commentaires techniques en anglais. Interface en français.
 
 ## D3 — Hébergement : NAS Synology
-Pointage tourne sur le NAS, à côté d'OpenBTP (Docker Compose, reverse proxy DSM), avec sa **propre base MariaDB**. Les téléphones ont besoin d'un accès HTTPS public (sous-domaine type `pointage.secotech.be`) : à régler avant le lot 5.
+Pointage tourne sur le NAS, à côté d'OpenBTP (Docker Compose, reverse proxy DSM), avec sa **propre base MariaDB**. Les téléphones ont besoin d'un accès HTTPS public (sous-domaine type `pointage.secotech.synology.me`) : à régler avant le lot 5.
 
 ## D4 — Outillage
 npm workspaces, Node 22. Tests Vitest + supertest sur une vraie base MariaDB (`pointage_test`).

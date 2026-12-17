@@ -9,11 +9,11 @@
     },
     "preview": {
       "distribution": "internal",
-      "env": { "POINTAGE_SERVER_URL": "https://pointage.secotech.be" }
+      "env": { "POINTAGE_SERVER_URL": "https://pointage.secotech.synology.me" }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "POINTAGE_SERVER_URL": "https://pointage.secotech.be" }
+      "env": { "POINTAGE_SERVER_URL": "https://pointage.secotech.synology.me" }
     }
   },
   "submit": { "production": {} }
