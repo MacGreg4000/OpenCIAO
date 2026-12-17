@@ -1,6 +1,6 @@
 /** Mobile app texts (SPEC §10): very short, plain words. Source language: French. */
 export const fr = {
-  langue: { nom: 'Français' },
+  langue: { nom: 'Français', drapeau: '🇫🇷' },
   commun: { continuer: 'Continuer', annuler: 'Annuler', reessayer: 'Réessayer', ok: 'OK', oui: 'Oui', non: 'Non', retour: 'Retour', chargement: 'Chargement…' },
   activation: {
     choisirLangue: 'Choisis ta langue',

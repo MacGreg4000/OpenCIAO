@@ -1,7 +1,7 @@
 import type { MessagesMobile } from './fr.js';
 
 export const nl: MessagesMobile = {
-  langue: { nom: 'Nederlands' },
+  langue: { nom: 'Nederlands', drapeau: '🇧🇪' },
   commun: { continuer: 'Verder', annuler: 'Annuleren', reessayer: 'Opnieuw', ok: 'OK', oui: 'Ja', non: 'Nee', retour: 'Terug', chargement: 'Laden…' },
   activation: {
     choisirLangue: 'Kies je taal',

@@ -92,6 +92,7 @@ export default function Reglages() {
                 onPress={() => void changerLangue(l)}
                 style={[styles.langue, actif ? { backgroundColor: th.accent } : { backgroundColor: alpha(th.accent, th.sombre ? 0.16 : 0.08) }]}
               >
+                <Text style={{ fontSize: 22 }}>{messagesMobile[l].langue.drapeau}</Text>
                 <Text style={[styles.code, { color: actif ? '#fff' : th.texte }]}>{l.toUpperCase()}</Text>
               </Pressable>
             );
@@ -153,5 +154,5 @@ export default function Reglages() {
 
 const styles = StyleSheet.create({
   langue: { width: 58, minHeight: 60, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  code: { fontSize: 16, fontWeight: '800', letterSpacing: 0.5 },
+  code: { fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
 });

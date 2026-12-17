@@ -1,7 +1,7 @@
 import type { MessagesMobile } from './fr.js';
 
 export const tr: MessagesMobile = {
-  langue: { nom: 'Türkçe' },
+  langue: { nom: 'Türkçe', drapeau: '🇹🇷' },
   commun: { continuer: 'Devam', annuler: 'İptal', reessayer: 'Tekrar dene', ok: 'Tamam', oui: 'Evet', non: 'Hayır', retour: 'Geri', chargement: 'Yükleniyor…' },
   activation: {
     choisirLangue: 'Dilini seç',
