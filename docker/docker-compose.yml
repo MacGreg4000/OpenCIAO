@@ -24,6 +24,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+      # First start on a NAS (database creation on spinning disks) can take several minutes.
+      start_period: 300s
 
   pointage-server:
     build:
